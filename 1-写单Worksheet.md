@@ -1,6 +1,6 @@
 下面会介绍如何使用EEC来写excel文件,EEC目前支持`ListSheet`，`ListMapSheet`，`StatementSheet`，`ResultSetSheet`和`EmptySheet`几种内置的Worksheet，如果不能满足需求你也可以继承已有的Worksheet来扩展，最常见的就是对于大数据量写入时的分片处理，这个在后面会讲到，目前还是从最简单的ListSheet出发。
 
-### 如何将数据导致到excel
+### 如何将数据导出到excel
 
 数据导出应该是开发过程中比较常见的功能，就是这种简单功能如果使用Apache POI来开发可不是一件轻松的活，幸好EEC已经为我们做了大量的封装，使我们可以做到开箱即用，下面代码展示如何开发简单的对象数组导出功能
 
@@ -28,4 +28,6 @@ public void download(HttpServletResponse response) throws IOException {
 
     new Workbook().addSheet(new ListSheet<>(students)).writeTo(response.getOutputStream());
 }
+
+当然也可以强制导致，只需要调用`forceExport`方法就可以导出所有字段（标记了`@IgnroeExport`注解除外）
 ```
