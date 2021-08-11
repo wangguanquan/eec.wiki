@@ -33,4 +33,8 @@ if (pictures != null) {
 
 v0.4.13支持xls的图片读取，方法与xlsx完全一样
 
+![Document.png](./images/Document.png)
+
+xls图片保存在Workbook globals里，它处于Wroksheet之前，但是通过解析globals并不知道图片由哪个Worksheet引用，引用信息(包含位置信息)存在于各个Worksheet的末尾，为了避免过度解析，默认只记录global里图片的起始位置，调用`#listPictures`方法时才会解析图片，调用`Picture#getSheet()`或者`Picture#getDimension()`时解析引用信息。
+
 *注意：本地临时路径在关闭ExcelReader后会自动清除，如果想要永久保存图片则需要将其复制到其它地方*
