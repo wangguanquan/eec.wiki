@@ -7,7 +7,8 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
-<tr><td>0.4.13</td><td>0.4.13</td></tr>
+<tr><td>0.4.14</td><td rowspan="2">0.4.13</td></tr>
+<tr><td>0.4.13</td></tr>
 <tr><td>0.4.12.1</td><td rowspan="3">0.4.11</td></tr>
 <tr><td>0.4.12</td></tr>
 <tr><td>0.4.11</td></tr>
