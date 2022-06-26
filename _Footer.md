@@ -1,1 +1,1 @@
-*让JAVA操作excel变得更简单*
+*让JAVA操作excel更简单*
