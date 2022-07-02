@@ -45,7 +45,7 @@
     // 假定已将文件写到某台服务器
     try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
         reader.sheet(0).dataRows()
-            // 将行数据转为Goods对象，可以使用{@code row#to} 或者 {@code row#too} 两种方式，后者的对象内存共享，如果要调用collect方法则必须使用第一种方式，否则仅有最后一行数据。
+            // 将行数据转为Goods对象
             .map(row -> row.too(Goods.class))
             
             // 本地的一些检查，检查一些必填项
