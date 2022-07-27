@@ -21,16 +21,12 @@ eec与eec-e3-support版本兼容性对照参考 [这里](https://github.com/wang
 
 整理上面的读写代码如下：
 
-```
+```java
 /**
  * 写文件
  */
-public void testWrite() {
-    try {
-        new Workbook().addSheet(new EmptySheet()).writeTo(Paths.get("e:/excel/"));
-    } catch (IOException e) {
-        e.printStackTrace();
-    }
+public void testWrite() throws IOException {
+    new Workbook().addSheet(new EmptySheet()).writeTo(Paths.get("e:/excel/"));
 }
 
 /**
