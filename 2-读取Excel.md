@@ -4,7 +4,7 @@
 
 我们可以写一段简单示例来比较读TXT文件和Excel的区别
 
-```
+```java
 // 读取TXT文件
 @Test public void testReadText() {
     try (Stream<String> line = Files.lines(Paths.get("./1.txt"))) {
@@ -40,25 +40,23 @@
 我们假定一个场景，假如我有一个功能提供文件上传功能，该功能允许用户上传商品数据，程序读取文件后进行内容检查（我可不希望上传一些违规的内容污染服务器），最后将检查通过的商品调用商品服务进行商品上架。
 
 这样的经典场景可以使用如下代码实现
-```
-@Test public void testReadExcel() {
-    // 假定已将文件写到某台服务器
-    try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
-        reader.sheet(0).dataRows()
-            // 将行数据转为Goods对象
-            .map(row -> row.too(Goods.class))
-            
-            // 本地的一些检查，检查一些必填项
-            .filter(this::validateGoods)
-            
-            // 合规检查，检查文本或者图片是否违规
-            .filter(g -> redLineDetectService.checkText(g.getGoodsName()) && redLineDetectService.checkImage(g.getImage()))
-            
-            // 调用商品服务上架
-            .forEach(goodsService::publish);
-    } catch (IOException ex) {
-        ex.printStackTrace();
-    }
+```java
+// 假定已将文件写到某台服务器
+try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
+    reader.sheet(0).dataRows()
+        // 将行数据转为Goods对象
+        .map(row -> row.too(Goods.class))
+        
+        // 本地的一些检查，检查一些必填项
+        .filter(this::validateGoods)
+        
+        // 合规检查，检查文本或者图片是否违规
+        .filter(g -> redLineDetectService.checkText(g.getGoodsName()) && redLineDetectService.checkImage(g.getImage()))
+        
+        // 调用商品服务上架
+        .forEach(goodsService::publish);
+} catch (IOException ex) {
+    ex.printStackTrace();
 }
 ```
 
@@ -80,26 +78,24 @@ EEC并不直接提供获取总行数的方法（有一个被标记为过时的`S
 
 呃。。。与其说是改进不如说是退化，`Sheet`接口提供iterator和dataIterator两种迭代器，可以使用迭代器收集数据，代码如下：
 
-```
-@Test public void testExcelForeach() {
-    try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
-        List<Goods> batch = new ArrayList<>(100);
-        for (Iterator<Row> ite = reader.sheet(0).dataIterator(); ite.hasNext(); ) {
-            // 行数据转对象
-            batch.add(ite.next().to(Goods.class));
-            // 满100条批量上架
-            if (batch.size() >= 100) {
-                goodsService.batchPublish(batch);
-                batch.clear();
-            }
-        }
-        // 上架剩余商品
-        if (!batch.isEmpty()) {
+```java
+try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
+    List<Goods> batch = new ArrayList<>(100);
+    for (Iterator<Row> ite = reader.sheet(0).dataIterator(); ite.hasNext(); ) {
+        // 行数据转对象
+        batch.add(ite.next().to(Goods.class));
+        // 满100条批量上架
+        if (batch.size() >= 100) {
             goodsService.batchPublish(batch);
+            batch.clear();
         }
-    } catch (IOException ex) {
-        ex.printStackTrace();
     }
+    // 上架剩余商品
+    if (!batch.isEmpty()) {
+        goodsService.batchPublish(batch);
+    }
+} catch (IOException ex) {
+    ex.printStackTrace();
 }
 ```
 
@@ -110,27 +106,25 @@ EEC并不直接提供获取总行数的方法（有一个被标记为过时的`S
 Sheet提供`reset`方法，该方法会重置位置到文件头，从而起到反复读取效果，该方法并不会二次解压文件也不会清除SharedString和文件范围等基础信息，所以理论上会比第一次快。看上去像是一个很2的功能，但是某些情况依然有用，比如大文件需要检查某个列是否出现重复值，检查完后再逻辑处理，
 因为文件太大，我们无法将数据一次读到内存再检查重复和逻辑处理，此时我们就可以使用reset做两次读文件操作
 
-```
-@Test public void testReset() {
-    try (ExcelReader reader = ExcelReader.read(Paths.get("./large-goods.xlsx"))) {
-        Sheet sheet = reader.sheet(0);
-        Dimension dimension = sheet.getDimension();
-        // 这里没有+1，因为表头占一行
-        int maxRow = dimension.lastRow - dimension.firstRow;
-        long count = sheet.dataRows().map(row -> row.getString("商品编码")).distinct().count();
-        // 如果去重后的结果小于原始结果说明有重复
-        if (count < maxRow) {
-            throw new IllegalArgumentException("包含重复商品编码");
-        }
-        
-        // 重置
-        sheet.reset();
-        
-        // 和上面的例子一样处理逻辑即可
-        sheet.dataRows().map(row -> row.to(Goods.class)).forEach(goodsService::publish);
-    } catch (IOException ex) {
-        ex.printStackTrace();
+```java
+try (ExcelReader reader = ExcelReader.read(Paths.get("./large-goods.xlsx"))) {
+    Sheet sheet = reader.sheet(0);
+    Dimension dimension = sheet.getDimension();
+    // 这里没有+1，因为表头占一行
+    int maxRow = dimension.lastRow - dimension.firstRow;
+    long count = sheet.dataRows().map(row -> row.getString("商品编码")).distinct().count();
+    // 如果去重后的结果小于原始结果说明有重复
+    if (count < maxRow) {
+        throw new IllegalArgumentException("包含重复商品编码");
     }
+    
+    // 重置
+    sheet.reset();
+    
+    // 和上面的例子一样处理逻辑即可
+    sheet.dataRows().map(row -> row.to(Goods.class)).forEach(goodsService::publish);
+} catch (IOException ex) {
+    ex.printStackTrace();
 }
 ```
 
