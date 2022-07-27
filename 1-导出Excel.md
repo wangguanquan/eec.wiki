@@ -119,7 +119,7 @@ protected void paging() {
 有时候仅仅想导出最简单的数据类型，比如Integer,String，如果定义实体就显得过度设计，那应该如何处理呢？
 
 ```java
-List<Integer> list = Arrays.asList(1,2,3,4,5,6,7,8,9,0);
+List<Integer> list = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 0);
 new Workbook("Integer array").addSheet(new ListSheet<Integer>(list) {
     @Override
     public org.ttzero.excel.entity.Column[] getHeaderColumns() {
