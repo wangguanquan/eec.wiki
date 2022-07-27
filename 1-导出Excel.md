@@ -4,7 +4,7 @@
 
 数据导出应该是开发过程中比较常见的功能，就是这种简单功能如果使用Apache POI来开发可不是一件轻松的活，幸好EEC已经为我们做了大量的封装，使我们可以做到开箱即用，下面代码展示如何开发简单的对象数组导出功能
 
-```
+```java
 /**
  * 导出学生信息
  */
@@ -19,7 +19,7 @@ public void exportStudent(List<Student> students) throws IOException {
 
 *为了数据安全*，EEC默认只会导出标记有`@ExcelColumn`的属性，如果Student对象里未标记`@ExcelColumn`那上面代码与`EmptySheet`等效。如果是做web开发则可以将writeTo切换输出到Response的Outputstream中，如下代码
 
-```
+```java
 /**
  * 直接将excell输出到流
  */
@@ -43,14 +43,12 @@ EEC是通过`Workbook#addSheet`方法添加Worksheet，添加的时候你可以�
 
 下面代码演示生成多个Worksheet
 
-```
-public void multiSheet() throws IOException {
-    new Workbook("multiSheet")
-        .addSheet(new ListSheet<>("帐单表", checksTestData()))
-        .addSheet(new ListSheet<>("客户表", customersTestData()))
-        .addSheet(new ListSheet<>("用户客户关系表", c2CSTestData()))
-        .writeTo(Paths.get("e:/excel"));
-}
+```java
+new Workbook("multiSheet")
+    .addSheet(new ListSheet<>("帐单表", checksTestData()))
+    .addSheet(new ListSheet<>("客户表", customersTestData()))
+    .addSheet(new ListSheet<>("用户客户关系表", c2CSTestData()))
+    .writeTo(Paths.get("e:/excel"));
 ```
 
 导出文件如下：
@@ -63,14 +61,12 @@ public void multiSheet() throws IOException {
 
 下面代码演示隐藏某个Worksheet
 
-```
-public void multiSheet() throws IOException {
-    new Workbook("multiSheet")
-        .addSheet(new ListSheet<>("帐单表", checksTestData()))
-        .addSheet(new ListSheet<>("客户表", customersTestData()).hidden()) // 隐藏该Sheet
-        .addSheet(new ListSheet<>("用户客户关系表", c2CSTestData()))
-        .writeTo(Paths.get("e:/excel"));
-}
+```java
+new Workbook("multiSheet")
+    .addSheet(new ListSheet<>("帐单表", checksTestData()))
+    .addSheet(new ListSheet<>("客户表", customersTestData()).hidden()) // 隐藏该Sheet
+    .addSheet(new ListSheet<>("用户客户关系表", c2CSTestData()))
+    .writeTo(Paths.get("e:/excel"));
 ```
 
 导出文件如下，点击右键选择“取消隐藏”就可以还原了：
@@ -84,54 +80,52 @@ public void multiSheet() throws IOException {
 EEC是为大数据量而生，所以自然考虑到了这种情况，当数据量超过单sheet上限时会自动进行分页处理，无须用户额外处理，而大多数同类工具均是直接抛异常。
 
 自动分页部分代码解析
-```
-    /**
-     * Split worksheet data
-     */
-    @Override
-    protected void paging() {
-        // dataSize()是当前一组数据块的大小，limit是获取单个worksheet的行上限
-        int len = dataSize(), limit = getRowLimit();
-        // paging
-        if (len + rows > limit) {
-            // Reset current index
-            end = limit - rows + start; // end是标记dataSize的最后位置，因为已经超限了所以会当前页只会取未超限的数据
-            shouldClose = false;
-            eof = true;
-            size = limit;
+```java
+/**
+ * Split worksheet data
+ */
+@Override
+protected void paging() {
+    // dataSize()是当前一组数据块的大小，limit是获取单个worksheet的行上限
+    int len = dataSize(), limit = getRowLimit();
+    // paging
+    if (len + rows > limit) {
+        // Reset current index
+        end = limit - rows + start; // end是标记dataSize的最后位置，因为已经超限了所以会当前页只会取未超限的数据
+        shouldClose = false;
+        eof = true;
+        size = limit;
 
-            int n = id;
-            for (int i = end; i < len; ) {
-                @SuppressWarnings("unchecked")
-                ListSheet<T> copy = getClass().cast(clone()); // 复制一个新的worksheet
-                copy.start = i;
-                copy.end = (i = Math.min(i + limit, len));
-                copy.size = copy.end - copy.start;
-                copy.eof = copy.size == limit;
-                workbook.insertSheet(n++, copy); // 插入到当前worksheet后面
-            }
-            // Close on the last copy worksheet
-            workbook.getSheetAt(n - 1).shouldClose = true; // 如果是最后一个分页则关闭
-        } else {
-            end = len;
-            size += len;
+        int n = id;
+        for (int i = end; i < len; ) {
+            @SuppressWarnings("unchecked")
+            ListSheet<T> copy = getClass().cast(clone()); // 复制一个新的worksheet
+            copy.start = i;
+            copy.end = (i = Math.min(i + limit, len));
+            copy.size = copy.end - copy.start;
+            copy.eof = copy.size == limit;
+            workbook.insertSheet(n++, copy); // 插入到当前worksheet后面
         }
+        // Close on the last copy worksheet
+        workbook.getSheetAt(n - 1).shouldClose = true; // 如果是最后一个分页则关闭
+    } else {
+        end = len;
+        size += len;
     }
+}
 ```
 ### 简单数据类型导出
 
 有时候仅仅想导出最简单的数据类型，比如Integer,String，如果定义实体就显得过度设计，那应该如何处理呢？
 
-```
-public void testBasicType() throws IOException {
-    List<Integer> list = Arrays.asList(1,2,3,4,5,6,7,8,9,0);
-    new Workbook("Integer array").addSheet(new ListSheet<Integer>(list) {
-        @Override
-        public org.ttzero.excel.entity.Column[] getHeaderColumns() {
-            return new org.ttzero.excel.entity.Column[]{ new ListSheet.EntryColumn("Number").setClazz(Integer.class) };
-        }
-    }).writeTo(defaultTestPath);
-}
+```java
+List<Integer> list = Arrays.asList(1,2,3,4,5,6,7,8,9,0);
+new Workbook("Integer array").addSheet(new ListSheet<Integer>(list) {
+    @Override
+    public org.ttzero.excel.entity.Column[] getHeaderColumns() {
+        return new org.ttzero.excel.entity.Column[]{ new ListSheet.EntryColumn("Number").setClazz(Integer.class) };
+    }
+}).writeTo(defaultTestPath);
 ```
 
 查看更多 [高级特性](./高级特性)
