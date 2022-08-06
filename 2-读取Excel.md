@@ -131,7 +131,7 @@ try (ExcelReader reader = ExcelReader.read(Paths.get("./large-goods.xlsx"))) {
 ### xlsx和xls格式
 
 大家应该对POI读取xls和xlsx两种格式需要两套API并不陌生吧，我当年也是被折磨死去活来，并且POI处理xls消耗内存太大，往往读几MB的文件就需要上百MB内存。
-EEC统一了两种格式的API，换句话说你不需要关心该文件是xls还是xlsx，且EEC读取xls消耗极小的内存，极限测试约1G的100万行xls文件，使用Easyexcel需要约**5G**内存，而EEC仅需要**7MB**内存。
+EEC统一了两种格式的API，换句话说你不需要关心该文件是xls还是xlsx，读取时EEC根据文件头来判断格式，然后选择使用何种方式解析文件，且EEC读取xls消耗极小的内存，极限测试约**1G**的100万行xls文件，使用Easyexcel需要约**5G**内存，而EEC仅需要**7MB**内存。
 
 我分别对EEC和Easyexcel进行了极限内存测试，也就是跑完测试不抛异常时的最小内存，结果如下。
 
@@ -141,3 +141,5 @@ EEC | 3M | 3M | 3M | 5M | 7M
 Easyexcel | 50M | 220M | 440M | 2400M | 5000M
 
 从上图可以看出随着文件逐渐增大easyexcel所需内存也逐渐增大，读取文件所需的内存甚至远远超过文件本身的大小，而EEC读文件所需内存一直比较平稳且远低于easyexcel，基本可以在10MB下完成大文件读取。
+
+更详细的测试报告[点击此处飘过去](https://www.ttzero.org/excel/2020/04/20/eec-vs-easyexcel-3.html#%E6%9E%81%E9%99%90%E5%86%85%E5%AD%98%E6%B5%8B%E8%AF%95)
