@@ -15,7 +15,7 @@ public void exportStudent(List<Student> students) throws IOException {
 }
 ```
 
-以上`writeTo`方法指定一个输出位置，不需要指定具体文件名称，名称在实例化Workbook时指定，如果未指定则默认使用“新建文件”做为文件名，另外`writeTo`是终止符，调用该方法将触发写操作，在其后设置的所有属性将不生效。
+以上`writeTo`方法指定一个输出位置，不需要指定具体文件名称，名称在实例化Workbook时指定，如果未指定则默认使用“新建文件”做为文件名，另外`writeTo`是**终止符**，调用该方法将触发写操作，在其后设置的所有属性将不生效。
 
 *为了数据安全*，EEC默认只会导出标记有`@ExcelColumn`的属性，如果Student对象里未标记`@ExcelColumn`那上面代码与`EmptySheet`等效。如果是做web开发则可以将writeTo切换输出到Response的Outputstream中，如下代码
 
