@@ -128,6 +128,22 @@ try (ExcelReader reader = ExcelReader.read(Paths.get("./large-goods.xlsx"))) {
 }
 ```
 
+### JDBC方式读取
+
+除了上面使用`row#to`或者`rot#too`方式将行数据直接转对象外，我们还可以使用类似于JDBC方式更原始的获取单元格的值，这种更底层的方式在复杂环境中尤为有效，比如多行表头或者非表格读取
+
+```java
+List<O> list = reader.sheet(0).rows().map(row -> {
+    // ... 其它解析
+    O o = new O();
+    o.total = row.getInt(0);       // 获取总计
+    o.formula = row.getFormula(0); // 获取计算总计的公式
+    return o;
+}).collect(Collectors.toList());
+
+// TODO 
+```
+
 ### xlsx和xls格式
 
 大家应该对POI读取xls和xlsx两种格式需要两套API并不陌生吧，我当年也是被折磨死去活来，并且POI处理xls消耗内存太大，往往读几MB的文件就需要上百MB内存。
