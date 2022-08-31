@@ -128,6 +128,80 @@ try (ExcelReader reader = ExcelReader.read(Paths.get("./large-goods.xlsx"))) {
 }
 ```
 
+### 无表头/多表头转对象
+
+除了根据表头字段与ExcelColumn映射外EEC也支持通过colIndex(列下标)映射，colIndex从0开始
+
+假如有如下没有表头的列表我们可以使用以下3步来处理
+
+![simple excel no header](./images/reader/simple%20excel%20nohead.png)
+
+- 第一步，定义一个Java Bean使用colIndex映射，对于特殊处理的字段我们也可以定义一个额外的方法并加上ExcelColumn注解来解决类型转换异常情况，就像下面对价格处理一样
+
+```java
+public static class Goods {
+    private BigDecimal price;
+    @ExcelColumn(colIndex = 1)
+    private String buyNo;
+    @ExcelColumn(colIndex = 4)
+    private Double weight;
+    @ExcelColumn(colIndex = 5)
+    private String brandName;
+    @ExcelColumn(colIndex = 2)
+    private String productName;
+    @ExcelColumn(colIndex = 0)
+    private String goodsNo;
+    @RowNum
+    private Integer rowNum;
+
+    // 特殊处理，兼容一些类型转换异常的情况
+    @ExcelColumn(colIndex = 3)
+    public void setPriceString(String price) {
+        if (StringUtil.isNotEmpty(price)) {
+            try {
+                this.price = new BigDecimal(price);
+            } catch (NumberFormatException e) {
+                // Ignore
+            }
+        }
+    }
+
+    @Override
+    public String toString() {
+        return "rowNum: " + rowNum + " => goodsNo: " + goodsNo + ", buyNo: " + buyNo + ", price: " + price + ", weight: " + weight + ", brand: " + brandName + ", productName: " + productName;
+    }
+}
+```
+
+- 第二步，使用`Sheet#bind`方法绑定Java Bean
+
+`reader.sheet(0).bind(Goods.class)`bind方法会预处理文件的第一行，预处理后指针并不会移动到第二行所以使用row方法后并不会跳过首行
+
+- 第三步，使用`row#get`或者`row#geet`方法将行数据转为绑定的对象
+
+`List<Goods> list = reader.sheet(0).bind(Goods.class).rows().map(row -> (Goods) row.get()).collect(Collectors.toList());`
+
+get和geet的区别是前者会单独实例化对象而后者是内存共享的，适用于不同的场景，前者可以收集为List或者Array，后者适用于流式处理更省内存更快速度
+
+通过以上三步处理我们就可以读取无表头数据，当然它的适用范围远非无表头这么简单，比如从第n行开始才为列表数据我们也可以使用这种方式，只需要加一个filter即可
+
+如下文件从第8开始才为列表数据
+
+![simple excel no header](./images/reader/simple%20excel%20with%20head.png)
+
+我们可以使用filter过滤掉前7行数据
+
+`List<Goods> list = reader.sheet(0).bind(Goods.class).rows().filter(row -> row.getRowNum() > 7).map(row -> (Goods) row.get()).collect(Collectors.toList());`
+
+打印如下
+
+```
+rowNum: 8 => goodsNo: U000001, buyNo: 2Z91JHMR, price: 0.03, weight: 0.07, brand: TEYASI, productName: 手机充电头
+rowNum: 9 => goodsNo: U000002, buyNo: 2Z91JHMR, price: 0.08, weight: 0.07, brand: TEYASI, productName: 手机充电头
+```
+
+如果有更复杂的场景，比如非列表数据时以上的所有方法将不再生效，那么使用更为原始的JDBC方式将是一种选择
+
 ### JDBC方式读取
 
 除了上面使用`row#to`或者`rot#too`方式将行数据直接转对象外，我们还可以使用类似于JDBC方式更原始的获取单元格的值，这种更底层的方式在复杂环境中尤为有效，比如多行表头或者非表格读取
