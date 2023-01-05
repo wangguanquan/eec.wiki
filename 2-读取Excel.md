@@ -202,6 +202,18 @@ rowNum: 9 => goodsNo: U000002, buyNo: 2Z91JHMR, price: 0.08, weight: 0.07, brand
 
 如果有更复杂的场景，比如非列表数据时以上的所有方法将不再生效，那么使用更为原始的JDBC方式将是一种选择
 
+### 指定表头位置
+
+从v0.5.6开始EEC支持指定表头你可以通过`Sheet#header(fromRowNum, toRowNum)`来指定表头的位置，如上面实例中第7行为表头，则可以使用
+
+```java
+List<Goods> list = reader.sheet(0).reset()
+     .header(7) // 指定第7行为表头
+     .rows().map(row -> row.to(Goods.class)).collect(Collectors.toList());
+```
+
+对于多行表头的读取可以参照 [多行表头转对象](./如何设置多行表头)
+
 ### JDBC方式读取
 
 除了上面使用`row#to`或者`rot#too`方式将行数据直接转对象外，我们还可以使用类似于JDBC方式更原始的获取单元格的值，这种更底层的方式在复杂环境中尤为有效，比如多行表头或者非表格读取
