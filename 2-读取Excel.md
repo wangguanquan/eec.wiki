@@ -230,6 +230,14 @@ List<O> list = reader.sheet(0).rows().map(row -> {
 // TODO 
 ```
 
+### isEmpty与isBlank的区别
+
+v0.5.6提供了新的空单元格判断方法`Row#isBlank`，该方法与原有的`Row#isEmpty`的区别在于`isEmpty`的判断逻辑是只要包含值和样式（格式化/边框/填充/字体/对齐等）的任何一样都会判定为`是`，而`isBlank`仅判断单元格的值、值、值，只要单元格无值则判定为`是`
+
+效果如下图所示
+
+![isBlank](./images/others/blank_empty.png)
+
 ### xlsx和xls格式
 
 大家应该对POI读取xls和xlsx两种格式需要两套API并不陌生吧，我当年也是被折磨死去活来，并且POI处理xls消耗内存太大，往往读几MB的文件就需要上百MB内存。
