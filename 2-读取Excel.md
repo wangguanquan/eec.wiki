@@ -238,6 +238,10 @@ v0.5.6提供了新的空单元格判断方法`Row#isBlank`，该方法与原有�
 
 ![isBlank](./images/others/blank_empty.png)
 
+### Row#toMap行数据转Map
+
+v0.5.6Row提供toMap方法将行数据转为Map，为了保证列顺序所以Map实际为LinkedHashMap，Key为表头 Value为Cell值，对于使用`Row#header`指定的多表头Key将以`A1:A2:A3`形式拼接而成，
+
 ### xlsx和xls格式
 
 大家应该对POI读取xls和xlsx两种格式需要两套API并不陌生吧，我当年也是被折磨死去活来，并且POI处理xls消耗内存太大，往往读几MB的文件就需要上百MB内存。
