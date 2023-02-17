@@ -42,7 +42,7 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 </td><td rowspan=4>0.5.0</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.2">0.5.2</a></td><td>2022-07-16<br/>
 - (严重)修复大量单元格字节超过1k时导致SST索引读取死循环问题(#258)<br/>
-- StatementSheet&ResultSetSheet添加StyleProcessor实现整行样式调整(#235)<br/>
+- StatementSheet&ResultSetSheet添加StyleProcessor<br/>&nbsp;&nbsp;&nbsp;&nbsp;实现整行样式调整(#235)<br/>
 - 修复部分BUG(#257, #260)
 </td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.1">0.5.1</a></td><td>2022-07-10<br/>
@@ -63,7 +63,7 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 - 修改ListSheet.EntryColumn的访问权限，方便实现更多高级特性<br/>
 - 支持单列数字无表头导出，现在可以简单的导出`List<String>`数据<br/>
 - 修复已知BUG(#197,#202，#205,#219)<br/>
-- 将com.google.common包重命名为org.ttzero.excel.common解决内嵌引起的包冲突(#200)
+- 将com.google.common包重命名为<br/>&nbsp;&nbsp;&nbsp;&nbsp;org.ttzero.excel.common解决内嵌引起的包冲突(#200)
 </td><td rowspan="2">0.4.13</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.13">0.4.13</a></td><td>2021-08-09<br/>
 - 支持xls获取图片<br/>
@@ -99,14 +99,14 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 </td><td>0.4.9</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.8">0.4.8</a></td><td>2020-10-09<br/>
 - ExcelColumn注解增加format属性来支持自定义单元格格式化<br/>
-- 为减少数据泄露风险，现在对象属性必须明确指定ExcelColumn注解才会被导出
+- 为减少数据泄露风险，现在对象属性必须明确指定<br/>&nbsp;&nbsp;&nbsp;&nbsp;ExcelColumn注解才会被导出
 </td><td rowspan="3">0.4.6</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.7">0.4.7</a></td><td>2020-08-14<br/>
 - 安全更新，修复dom4j小于2.1.3版本可能启用XXE攻击。<br/>
 - ExcelColumn注解增加comment属性，允许在Excel列头添加“批注”功能<br/>
 - 修复一些已知BUG
 </td></tr>
-<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.6">0.4.6</a></td><td>2020-04-20<br/>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.4">0.4.6</a></td><td>2020-04-20<br/>
 - 优化SharedStringTable<br/>
 - 支持读取Excel97~2003文件(需要依懒eec-e3-support)<br/>
 - 修复一些已知BUG
