@@ -4,26 +4,112 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 
 <table>
 <thead>
-<tr><th>eec</th><th>eec-e3-support</th></tr>
+<tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
-<tr><td>0.5.7</td><td rowspan="2">0.5.6</td></tr>
-<tr><td>0.5.6</td></tr>
-<tr><td>0.5.5</td><td rowspan="2">0.5.4</td></tr>
-<tr><td>0.5.4</td></tr>
-<tr><td>0.5.3</td><td rowspan=4>0.5.0</td></tr>
-<tr><td>0.5.2</td></tr>
-<tr><td>0.5.1</td></tr>
-<tr><td>0.5.0</td></tr>
-<tr><td>0.4.14</td><td rowspan="2">0.4.13</td></tr>
-<tr><td>0.4.13</td></tr>
-<tr><td>0.4.12.1</td><td rowspan="3">0.4.11</td></tr>
-<tr><td>0.4.12</td></tr>
-<tr><td>0.4.11</td></tr>
-<tr><td>0.4.10</td><td>0.4.10</td></tr>
-<tr><td>0.4.9</td><td>0.4.9</td></tr>
-<tr><td>0.4.8</td><td rowspan="3">0.4.6</td></tr>
-<tr><td>0.4.7</td></tr>
-<tr><td>0.4.6</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.7">0.5.7</a></td><td>2023-02-17<br/>
+- 修复读取font-size时因为浮点数造成异常<br/>
+- 修复auto-size重置列宽时抛Buffer异常<br/>
+- 新增 #setRowHeight, #setHeaderRowHeight 方法设置行高
+</td><td rowspan="2">0.5.6</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.6">0.5.6</a></td><td>2023-01-07<br/>
+- 读取文件时支持指定表头，对于多行表头尤为有效<br/>
+- 提供Row#toMap方法将行数据转为LinkedHashMap(#294)<br/>
+- 提供Row#isBlank方法用于判断所有单元格的值是否为空(#314)<br/>
+- 读取文件转时支持自定义HeaderRow<br/>
+- 读文件时支持获取单元格样式<br/>
+- 修复部分BUG(#308, #320, #323)
+</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.5">0.5.5</a></td><td>2022-11-07<br/>
+- Row转对象时如果出异常将提示具体的行和列信息(#284)<br/>
+- 导出结束后删除zip包(#296)<br/>
+- 修复部分BUG(#297,#298)<br/>
+</td><td rowspan="2">0.5.4</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.4">0.5.4</a></td><td>2022-08-28<br/>
+- 支持显示/隐藏网络线<br/>
+- 支持显示/隐藏指定列<br/>
+- 字体增加"删除线"样式<br/>
+- Comment增加width和height两属性，用于调整批注大小<br/>
+- BIFF8Sheet支持reset重置流用于反复读取<br/>
+- 修复部分BUG(#282,#285)
+</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.3">0.5.3</a></td><td>2022-07-25<br/>
+- 修复导出时日期少6天的问题(#269)<br/>
+- 支持多个ExcelColumn注解，可以实现多行表头(#210)<br/>
+- 微调表格样式使其更突出内容<br/>
+- 优化自动计算列宽的算法使其更精准<br/>
+- 修复部分BUG(#264,#265)
+</td><td rowspan=4>0.5.0</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.2">0.5.2</a></td><td>2022-07-16<br/>
+- (严重)修复大量单元格字节超过1k时导致SST索引读取死循环问题(#258)<br/>
+- StatementSheet&ResultSetSheet添加StyleProcessor实现整行样式调整(#235)<br/>
+- 修复部分BUG(#257, #260)
+</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.1">0.5.1</a></td><td>2022-07-10<br/>
+- 提升对非标准Office OpenXML生成的excel读取兼容性(#245, #247)<br/>
+- 提升读取Excel时Row转Java对象的兼容性(#254)<br/>
+- 修复部分BUG(#249, #252)
+</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.0">0.5.0</a></td><td>2022-05-22<br/>
+- 增加StyleDesign用于样式处理（单元格或者整行样式处理）<br/>
+- 增加FreezePanes用于冻结网格<br/>
+- 修改部分BUG(#227,#232,#238,#243)<br/>
+- 读取文件支持自定义注解转对象(#237)
+</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.14">0.4.14</a></td><td>2021-12-19<br/>
+- 提高对Numbers转xlsx的兼容性<br/>
+- 值转换从原来的int类型扩大为Object<br/>
+- 增加@RowNum注解，用于注入行号<br/>
+- 修改ListSheet.EntryColumn的访问权限，方便实现更多高级特性<br/>
+- 支持单列数字无表头导出，现在可以简单的导出`List<String>`数据<br/>
+- 修复已知BUG(#197,#202，#205,#219)<br/>
+- 将com.google.common包重命名为org.ttzero.excel.common解决内嵌引起的包冲突(#200)
+</td><td rowspan="2">0.4.13</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.13">0.4.13</a></td><td>2021-08-09<br/>
+- 支持xls获取图片<br/>
+- `@ExcelColumn`注解增加`colIndex`属性，用于指定列顺序(#188)<br/>
+- 读取文件时`Worksheet#getIndex()`返回Sheet在文件中的下标而非id(#193)<br/>
+- 修复部分BUG(#182,#190)
+</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.12.1">0.4.12.1</a></td><td>2021-05-20<br/>
+- Hotfix：HeaderStyle注解设置某列cell颜色会影响所有表头样式
+</td><td rowspan="3">0.4.11</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.12">0.4.12</a></td><td>2021-05-18<br/>
+- 增加获取图片功能(#168)<br/>
+- 支持row()方法转对象(#175)<br/>
+- 读取文件默认使用包装类而非基本类型，为了方便处理Null类型(#177)<br/>
+- 增加`@HeaderStyle`注解自定义头部样式
+</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.11">0.4.11</a></td><td>2021-03-28<br/>
+- 修复导出时删除特殊字符的问题<br/>
+- 增加wrapText属性控制单元格自动换行<br/>
+- 增加forceExport属性来强制没有@ExcelColumn注解的属性<br/>
+- 兼容非标准化BOF记录解析<br/>
+- 优化short-sector解析<br/>
+- 极大提升读取xls兼容性<br/>
+- 增加对EXTSST的解析
+</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.10">0.4.10</a></td><td>2021-01-07<br/>
+- 增加兼容性（Office for Mac）<br/>
+- 修复部分BUG(#147,#148,#159,#161)
+</td><td>0.4.10</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.9">0.4.9</a></td><td>2020-11-15<br/>
+- 修复读取文件时的BUG(#146)<br/>
+- 增加读取高版本Office导出的xls文件格式的兼容性
+</td><td>0.4.9</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.8">0.4.8</a></td><td>2020-10-09<br/>
+- ExcelColumn注解增加format属性来支持自定义单元格格式化<br/>
+- 为减少数据泄露风险，现在对象属性必须明确指定ExcelColumn注解才会被导出
+</td><td rowspan="3">0.4.6</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.7">0.4.7</a></td><td>2020-08-14<br/>
+- 安全更新，修复dom4j小于2.1.3版本可能启用XXE攻击。<br/>
+- ExcelColumn注解增加comment属性，允许在Excel列头添加“批注”功能<br/>
+- 修复一些已知BUG
+</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.4.6">0.4.6</a></td><td>2020-04-20<br/>
+- 优化SharedStringTable<br/>
+- 支持读取Excel97~2003文件(需要依懒eec-e3-support)<br/>
+- 修复一些已知BUG
+</td></tr>
 </tbody>
 </table>
