@@ -91,7 +91,7 @@ protected void paging() {
     // paging
     if (len + rows > limit) {
         // Reset current index
-        end = limit - rows + start; // end是标记dataSize的最后位置，因为已经超限了所以会当前页只会取未超限的数据
+        end = limit - rows + start; // end是标记dataSize的最后位置，因为已经超限了所以当前页只会取未超限的数据
         shouldClose = false;
         eof = true;
         size = limit;
@@ -114,18 +114,92 @@ protected void paging() {
     }
 }
 ```
+
+### 多行表头
+
+多行表头请参考 [如何设置多行表头](./如何设置多行表头)
+
+### 忽略表头
+
+EEC提供`Sheet#ignoreHeader`方法来忽略表头输出，当然你在表头上设置的任何信息依然有效，只在输出的时候跳过表头
+
+```java
+new Workbook("Ignore header")
+    .addSheet(new ListSheet<>(randomTestData()).ignoreHeader())
+    .writeTo(defaultTestPath);
+```
+
 ### 简单数据类型导出
 
 有时候仅仅想导出最简单的数据类型，比如Integer,String，如果定义实体就显得过度设计，那应该如何处理呢？
 
 ```java
 List<Integer> list = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 0);
-new Workbook("Integer array").addSheet(new ListSheet<Integer>(list) {
+new Workbook("Integer array")
+    .addSheet(new ListSheet<>(list).setColumns(new Column().setClazz(Integer.class).setCellStyle(0)))
+    .writeTo(defaultTestPath);
+```
+
+### 未知的数据类型
+
+EEC内置处理如下类型，并按照文本居左，数字居右，日期/bool/char居中输出
+<table>
+<tr><td>String</td><td>CharSequence</td><td>int</td><td>Integer</td><td>short</td><td>Short</td></tr>
+<tr><td>byte</td><td>Byte</td><td>long</td><td>Long</td><td>float</td><td>Float</td></tr>
+<tr><td>double</td><td>Double</td><td>boolean</td><td>Boolean</td><td>char</td><td>Character</td></tr>
+<tr><td>BigDecimal</td><td>java.util.Date</td><td>java.sql.Date</td><td>java.sql.Timestamp</td><td>java.sql.Time</td><td>java.time.LocalDate</td></tr>
+<tr><td>java.time.LocalDateTime</td><td>java.time.LocalTime</td><td></td><td></td><td></td><td></td></tr>
+</table>
+
+其余类型均默认调用`toString`方法输入，如果需要特殊处理则可以使用自定义`ICellValueAndStyle`类并覆写`unknownType`方法，示例如下
+
+```java
+public class MyXMLCellValueAndStyle extends XMLCellValueAndStyle {
+
     @Override
-    public org.ttzero.excel.entity.Column[] getHeaderColumns() {
-        return new org.ttzero.excel.entity.Column[]{ new ListSheet.EntryColumn("Number").setClazz(Integer.class) };
+    public void unknownType(int row, Cell cell, Object e, Column hc, Class<?> clazz) {
+        // 如果认别到自定义枚举则输出枚举desc字段
+        if (clazz == PlatformEnum.class) {
+            cell.setSv(((PlatformEnum) e).getDesc());
+        }
+        // 其它情况默认处理
+        else {
+            super.unknownType(row, cell, e, hc, clazz);
+        }
     }
-}).writeTo(defaultTestPath);
+}
+
+// 添加Worksheet时指定自定认MyXMLCellValueAndStyle即可
+new Workbook()
+    .addSheet(new ListSheet<>(data).setCellValueAndStyle(new MyXMLCellValueAndStyle()))
+    .writeTo("d:/");
+```
+
+以上代码展示了自定义枚举类型的特殊处理，对于没有权限修改(如对象放在公共的jar包中或者多个团队共同不能修改)的情况下自定义`ICellValueAndStyle`就显得特别重要了，当然如果有权限的话你也可以直接在PlatformEnum枚举内添加toString并返回desc属性
+
+*unknownType的优先级最低*，所以无法在`unknownType`方法中处理String等内置类型，如果需要则可以覆写`reset`方法，像下面示例一样
+
+```java
+public class MyXMLCellValueAndStyle extends XMLCellValueAndStyle {
+    @Override
+    public void reset(int row, Cell cell, Object e, Column hc) {
+        // 调用预处理方法
+        preCellValue(row, cell, e, hc, hc.getClazz(), hc.processor != null);
+        if (hc.processor == null) {
+            cell.xf = getStyleIndex(row, hc, e);
+        }
+    }
+
+    void preCellValue(int row, Cell cell, Object e, Column hc, Class<?> clazz, boolean hasProcessor) {
+        // TODO 前置处理内置类型
+        if (isString(clazz)) {
+            cell.setSv("##" + e + "##");
+            return;
+        }
+        // 其它类型走原方法
+        setCellValue(row, cell, e, hc, clazz, hasProcessor);
+    }
+}
 ```
 
 查看更多 [高级特性](./高级特性)
