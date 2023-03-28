@@ -1,6 +1,6 @@
 下面会介绍如何使用EEC来写excel文件,EEC目前支持`ListSheet`，`ListMapSheet`，`StatementSheet`，`ResultSetSheet`，`CSVSheet`和`EmptySheet`几种内置的Worksheet，如果不能满足需求你也可以继承已有的Worksheet来扩展，最常见的就是对于大数据量写入时的分片处理，这个在后面会讲到，目前还是从最简单的ListSheet出发。
 
-### 如何将数据导出到excel
+### 将数据导出到excel
 
 数据导出应该是开发过程中比较常见的功能，就是这种简单功能如果使用Apache POI来开发可不是一件轻松的活，幸好EEC已经为我们做了大量的封装，使我们可以做到开箱即用，下面代码展示如何开发简单的对象数组导出功能
 
@@ -15,9 +15,9 @@ public void exportStudent(List<Student> students) throws IOException {
 }
 ```
 
-以上`writeTo`方法指定一个输出位置，不需要指定具体文件名称，名称在实例化Workbook时指定，如果未指定则默认使用“新建文件”做为文件名，另外`writeTo`是**终止符**，调用该方法将触发写操作，在其后设置的所有属性将不生效。
+以上`writeTo`方法指定一个输出位置，不需要指定具体文件名称，名称在实例化Workbook时指定，如果未指定则默认使用“新建文件”做为文件名，如果指定到具体文件而不是文件夹则替换原有文件，没有权限则会抛异常。另外`writeTo`是**终止符**，调用该方法将触发写操作，在其后设置的所有属性将不生效。
 
-*为了数据安全*，EEC默认只会导出标记有`@ExcelColumn`的属性，如果Student对象里未标记`@ExcelColumn`那上面代码与`EmptySheet`等效。如果是做web开发则可以将writeTo切换输出到Response的Outputstream中，如下代码
+如果是做web开发则可以将writeTo直接输出到Response的Outputstream中，如下代码
 
 ```java
 /**
@@ -34,9 +34,23 @@ public void download(HttpServletResponse response) throws IOException {
 }
 
 ```
-当然也可以强制导出，只需要调用`forceExport`方法就可以导出所有字段（标记了`@IgnroeExport`注解除外）
 
-### 如何添加多个Worksheet
+### 强制导出forceExport
+*为了数据安全*，EEC默认只会导出标记有`@ExcelColumn`的属性，如果Student对象里未标记`@ExcelColumn`那上面代码与`EmptySheet`等效，如果不方便加入注解你也可以调用`forceExport`方法全字段导出（标记了`@IgnroeExport`注解除外）或者手动添加Column。
+
+```java
+// 手动指定Column
+new Workbook().addSheet(new ListSheet<>(Student.randomTestData()
+        , new Column("学号", "id")
+        , new Column("姓名", "name")
+        , new Column("成绩", "score")
+    ))
+    .writeTo(Paths.get("e:/excel"));
+```
+
+如果其它开发者新增了一些属性且未意识到forceExport标识则会出现数据泄漏风险，**为防止数据泄露最好是指定Column导出，这样的话即使对象被人添加了新的字段也不会被自动导出，降低不可预期风险发生。**
+
+### 添加多个Worksheet
 
 EEC是通过`Workbook#addSheet`方法添加Worksheet，添加的时候你可以指定Sheet的名称，如果不指定则默认使用`Sheet {N}`命名。对于导出多个Sheet页只需要多调用几次addSheet方法即可，非常方便。
 另外，添加顺序决定导出时各Sheet顺序，如果想调整此顺序可以调用`Workbook#insertSheet`方法插入到指定下标（从0开始），与普通的Array操作一样。
@@ -55,7 +69,7 @@ new Workbook("multiSheet")
 
 ![multi-sheet.png](./images/simplewrite/multi-sheet.png)
 
-### 如何隐藏某些Sheet
+### 隐藏某个Sheet
 
 出于某些安全考虑需要隐藏某个或者某些Sheet页该如何处理呢？答案是只需要在对应的Sheet上调用`#hidden()`方法。调用该方法后数据依然会正常写出，只是该页被隐藏。
 
@@ -131,12 +145,12 @@ new Workbook("Ignore header")
 
 ### 简单数据类型导出
 
-有时候仅仅想导出最简单的数据类型，比如Integer,String，如果定义实体就显得过度设计，那应该如何处理呢？
+有时候仅仅想导出最简单的数据类型，比如Integer,String，如果定义实体就显得过度设计，此时就可以向下面示例一样设置一个Column且指定类型即
 
 ```java
 List<Integer> list = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 0);
 new Workbook("Integer array")
-    .addSheet(new ListSheet<>(list).setColumns(new Column().setClazz(Integer.class).setCellStyle(0)))
+    .addSheet(new ListSheet<>(list).setColumns(new Column().setClazz(Integer.class)))
     .writeTo(defaultTestPath);
 ```
 

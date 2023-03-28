@@ -230,6 +230,10 @@ List<O> list = reader.sheet(0).rows().map(row -> {
 // TODO 
 ```
 
+### Row#toMap行数据转Map
+
+v0.5.6Row提供toMap方法将行数据转为Map，为了保证列顺序所以Map实际为LinkedHashMap，Key为表头 Value为Cell值，对于使用`Row#header`指定的多表头Key将以`A1:A2:A3`形式拼接而成，
+
 ### isEmpty与isBlank的区别
 
 v0.5.6提供了新的空单元格判断方法`Row#isBlank`，该方法与原有的`Row#isEmpty`的区别在于`isEmpty`的判断逻辑是只要包含值和样式（格式化/边框/填充/字体/对齐等）的任何一样都会判定为`是`，而`isBlank`仅判断单元格的值、值、值，只要单元格无值则判定为`是`
@@ -237,10 +241,6 @@ v0.5.6提供了新的空单元格判断方法`Row#isBlank`，该方法与原有�
 效果如下图所示
 
 ![isBlank](./images/others/blank_empty.png)
-
-### Row#toMap行数据转Map
-
-v0.5.6Row提供toMap方法将行数据转为Map，为了保证列顺序所以Map实际为LinkedHashMap，Key为表头 Value为Cell值，对于使用`Row#header`指定的多表头Key将以`A1:A2:A3`形式拼接而成，
 
 ### xlsx和xls格式
 
