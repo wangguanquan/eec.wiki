@@ -7,6 +7,11 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.9">0.5.9</a></td><td>2023-05-10<br/>
+- 修复dom4j默认构造器容易造成XXE安全漏洞
+- v0.5.x 升级到 v0.5.9
+- v0.4.x 升级到 v0.4.15
+</td><td rowspan="2">0.5.8</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.8">0.5.8</a></td><td>2023-04-08<br/>
 - 删除部分已标记为过时的方法和类，兼容处理请查看[wiki升级指引]<br/>
 - 重命名xxOddFill为xxZebraLine<br/>
@@ -18,7 +23,7 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 - 导出数据支持指定起始行号(#345)<br/>
 - 修复xls解析RK Value丢失精度问题<br/>
 - 修复部分已知BUG(#334, #342, #346)
-</td><td>0.5.8</td></tr>
+</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.7">0.5.7</a></td><td>2023-02-17<br/>
 - 修复读取font-size时因为浮点数造成异常<br/>
 - 修复auto-size重置列宽时抛Buffer异常<br/>
