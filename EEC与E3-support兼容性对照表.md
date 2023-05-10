@@ -8,8 +8,8 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 </thead>
 <tbody>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.9">0.5.9</a></td><td>2023-05-10<br/>
-- 修复dom4j默认构造器容易造成XXE安全漏洞
-- v0.5.x 升级到 v0.5.9
+- 修复dom4j默认构造器容易造成XXE安全漏洞<br/>
+- v0.5.x 升级到 v0.5.9<br/>
 - v0.4.x 升级到 v0.4.15
 </td><td rowspan="2">0.5.8</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.8">0.5.8</a></td><td>2023-04-08<br/>
