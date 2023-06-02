@@ -48,7 +48,7 @@ new Workbook().addSheet(new ListSheet<>(Student.randomTestData()
     .writeTo(Paths.get("e:/excel"));
 ```
 
-如果其它开发者新增了一些属性且未意识到forceExport标识则会出现数据泄漏风险，**为防止数据泄露最好是指定Column导出，这样的话即使对象被人添加了新的字段也不会被自动导出，降低不可预期风险发生。**
+如果其它开发者新增了一些属性且未意识到forceExport标识则会出现数据泄漏风险，**为防止数据泄露最好是指定Column导出，这样的话即使对象被人添加了新的敏感字段也不会被自动导出，降低不可预期风险发生。**
 
 ### 添加多个Worksheet
 
