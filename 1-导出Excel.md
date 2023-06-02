@@ -78,7 +78,7 @@ new Workbook("multiSheet")
 ```java
 new Workbook("multiSheet")
     .addSheet(new ListSheet<>("帐单表", checksTestData()))
-    .addSheet(new ListSheet<>("客户表", customersTestData()).hidden()) // 隐藏该Sheet
+    .addSheet(new ListSheet<>("客户表", customersTestData()).hidden()) // <- 隐藏该Sheet
     .addSheet(new ListSheet<>("用户客户关系表", c2CSTestData()))
     .writeTo(Paths.get("e:/excel"));
 ```
@@ -135,11 +135,11 @@ protected void paging() {
 
 ### 忽略表头
 
-EEC提供`Sheet#ignoreHeader`方法来忽略表头输出，当然你在表头上设置的任何信息依然有效，只在输出的时候跳过表头
+EEC提供`Sheet#ignoreHeader`方法来忽略表头输出，当然你在表头上设置的任何信息依然有效，只在输出的时候跳过表头，**注意这里是忽略表头不是隐藏**
 
 ```java
 new Workbook("Ignore header")
-    .addSheet(new ListSheet<>(randomTestData()).ignoreHeader())
+    .addSheet(new ListSheet<>(randomTestData()).ignoreHeader()) // <- 使用#ignoreHeader忽略表头输出
     .writeTo(defaultTestPath);
 ```
 
@@ -189,7 +189,7 @@ new Workbook()
     .writeTo("d:/");
 ```
 
-以上代码展示了自定义枚举类型的特殊处理，对于没有权限修改(如对象放在公共的jar包中或者多个团队共同不能修改)的情况下自定义`ICellValueAndStyle`就显得特别重要了，当然如果有权限的话你也可以直接在PlatformEnum枚举内添加toString并返回desc属性
+以上代码展示了自定义枚举类型的特殊处理，对于没有权限修改(如对象放在公共的jar包中或者多个团队共同使用不能修改)的情况下自定义`ICellValueAndStyle`就显得特别重要了，当然如果有权限的话你也可以直接在PlatformEnum枚举内添加toString并返回desc属性，但并不建议此类做法
 
 *unknownType的优先级最低*，所以无法在`unknownType`方法中处理String等内置类型，如果需要则可以覆写`reset`方法，像下面示例一样
 
