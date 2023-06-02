@@ -37,11 +37,11 @@
 
 像这种场景使用EEC将非常贴合，因为ExcelReader提供的就是标准的Stream流，第一层是`Stream<Sheet>`，第二层是`Stream<Row>`，流处理的最大特点就是将大任务拆分成几个小任务。
 
-我们假定一个场景，假如我有一个功能提供文件上传功能，该功能允许用户上传商品数据，程序读取文件后进行内容检查（我可不希望上传一些违规的内容污染服务器），最后将检查通过的商品调用商品服务进行商品上架。
+我们假定一个场景，实现一个提供文件上传功能，该功能允许用户上传商品数据，程序读取文件后进行内容检查（我可不希望上传一些违规的内容污染服务器），最后将检查通过的商品调用商品服务进行商品上架。
 
 这样的经典场景可以使用如下代码实现
 ```java
-// 假定已将文件写到某台服务器
+// 假定已将文件写到某台服务器或OSS服务器
 try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
     reader.sheet(0).dataRows()
         // 将行数据转为Goods对象
@@ -61,16 +61,6 @@ try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
 ```
 
 上面示例展示了一个完整的从读取到过滤到逻辑处理场景，其中的`sheet(0)`表示读取第一个Sheet页，`dataRows()`会读取第一个非空行做为表头解析。
-
-### 获取文件包含多少行
-
-EEC并不直接提供获取总行数的方法（有一个被标记为过时的`Sheet#getSize`方法目前仍然可以使用），推荐使用`Sheet#getDimension`方法替换，该方法会返回一个`Dimension`对象包含`firstRow` `lastRow` `firstColumn` `lastColumn`4个属性，细心的你一定发现了这4个属性将定位整个文档的有效范围。
-取有效数据行数可以通过计算`dimension.lastRow - dimension.firstRow + 1`得到。
-
-对于标准的Office Open XML来说该范围值被写到了各worksheet的头部，大致像这样`<dimension ref="A1:F10"/>`，所以标准的Excel可以快速获得有效数据的范围。
-但是并非所有工具都采用Office标准，比如POI导出的文件就不会写此属性，读取这类文件EEC做如下处理：将指针指向文件末尾，然后读取最后一个单元格的范围，将此范围做为有效数据范围，这有可能导致列范围不准确的问题。
-
-总的来说获取文件范围的时间复杂度趋近于O(1)
 
 ### 批量处理行逻辑
 
@@ -101,6 +91,16 @@ try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
 
 你无需担心OOM，因为Iterator依然是按需加载数据，内存消耗与Stream相当。
 
+### 获取文件包含多少行
+
+EEC并不直接提供获取总行数的方法（有一个被标记为过时的`Sheet#getSize`方法目前仍然可以使用），推荐使用`Sheet#getDimension`方法替换，该方法会返回一个`Dimension`对象包含`firstRow` `lastRow` `firstColumn` `lastColumn`4个属性，细心的你一定发现了这4个属性将定位整个文档的有效范围。
+取有效数据行数可以通过计算`dimension.lastRow - dimension.firstRow + 1`得到。
+
+对于标准的Office Open XML来说该范围值被写到了各worksheet的头部，大致像这样`<dimension ref="A1:F10"/>`，所以标准的Excel可以快速获得有效数据的范围。
+但是并非所有工具都采用Office标准，比如POI导出的文件就不会写此属性，读取这类文件EEC做如下处理：将指针指向文件末尾，然后读取最后一个单元格的范围，将此范围做为有效数据范围，这有可能导致列范围不准确的问题。
+
+总的来说获取文件范围的时间复杂度趋近于O(1)
+
 ### 反复读取
 
 Sheet提供`reset`方法，该方法会重置位置到文件头，从而起到反复读取效果，该方法并不会二次解压文件也不会清除SharedString和文件范围等基础信息，所以理论上会比第一次快。看上去像是一个很2的功能，但是某些情况依然有用，比如大文件需要检查某个列是否出现重复值，检查完后再逻辑处理，
@@ -112,7 +112,7 @@ try (ExcelReader reader = ExcelReader.read(Paths.get("./large-goods.xlsx"))) {
     Dimension dimension = sheet.getDimension();
     // 这里没有+1，因为表头占一行
     int maxRow = dimension.lastRow - dimension.firstRow;
-    long count = sheet.dataRows().map(row -> row.getString("商品编码")).distinct().count();
+    long count = sheet.dataRows().map(row -> row.getString("商品编码")).distinct().count(); // <- 使用distinct去除重复商品编码
     // 如果去重后的结果小于原始结果说明有重复
     if (count < maxRow) {
         throw new IllegalArgumentException("包含重复商品编码");
