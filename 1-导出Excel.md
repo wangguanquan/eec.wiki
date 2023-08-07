@@ -216,4 +216,85 @@ public class MyXMLCellValueAndStyle extends XMLCellValueAndStyle {
 }
 ```
 
+### 导出图片
+
+默认情况下EEC总是以值的形式导出，即使是`byte[]`也将进行toString后导出。
+
+v0.5.10开始支持导出图片，EEC使用双检查以保证安全，避免可执行文件、木马病毒写入Excel
+- 需要显示的调用`writeAsMedia`方法指定列以`Media`格式导出
+- 检查FILE SIGNATURES是否为白名单中的图片格式，只有识别到白名单的Signatures才会写出到excel
+
+默认FILE SIGNATURES白名单格式如下
+
+|扩展名 | Content-type|
+|:----:|------------|
+|png | image/png|
+|jpg | image/jpg|
+|gif | image/gif|
+|tiff | image/tiff|
+|bmp | image/bmp|
+|ico | image/x-ico|
+|emf | image/x-emf|
+|wmf | image/x-wmf|
+|webp | image/webp|
+
+EEC支持`Path`, `File`, `URL`, `byte[]`, `ByteBuffer`, `InputStream`, `base64 image`7种类型为Media，你可以使用`Column#writeAsMedia()`或者`@MediaColumn`注解来指定当前列类型为`Media`，此注解还附加了一个属性`presetEffect`用于预设图片样式
+
+简单示例代码如下
+```java
+public static class Pic {
+    @ExcelColumn("地址")
+    private String addr;
+    @MediaColumn
+    private String url;
+}
+
+new Workbook()
+    .addSheet(new ListSheet<>(randomTestData()).setRowHeight(100))
+    .writeTo("F;//");
+```
+
+![write media](./images/simplewrite/write%20media.png)
+
+EEC支持Excel内置的28种预设图片样式，内置样式使用`PresetPictureEffect`枚举类型获取，枚举的顺序与Excel中的顺序完全一致。
+
+![excel preset effects](./images/simplewrite/excel%20preset%20effects.jpg)
+
+使用`presetEffect`指定预设样式
+
+```java
+public static class Pic {
+    @ExcelColumn("地址")
+    private String addr;
+    @MediaColumn(presetEffect = PresetPictureEffect.Rotated_White)
+    private String url;
+}
+
+new Workbook()
+    .addSheet(new ListSheet<>(randomTestData()).setRowHeight(100))
+    .writeTo("F;//");
+```
+![Rotated white](./images/simplewrite/Rotated_White%20.png)
+
+以上是为整列设置样同的图片样式，我们也可以自定义`XMLWorksheetWriter`为每列设置不同样式
+
+```java
+new Workbook()
+    .addSheet(new ListSheet<>(randomTestData()).setRowHeight(217.5).autoSize().setSheetWriter(new XMLWorksheetWriter() {
+        @Override
+        protected Picture createPicture(int column, int row) {
+            Picture picture = super.createPicture(column, row);
+            picture.padding = 15 << 24 | 15 << 16 | 35 << 8 | 15;
+            PresetPictureEffect[] effects = PresetPictureEffect.values();
+            // 添加效果
+            picture.effect = effects[row - 2].getEffect();
+            return picture;
+        }
+})).writeTo("F://");
+```
+
+![preset effect](./images/simplewrite/preset%20effect.jpg)
+
+**注意：自适应列宽对media列无效，它总是以固定宽度显示**
+
 查看更多 [高级特性](./高级特性)
