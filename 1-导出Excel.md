@@ -218,27 +218,27 @@ public class MyXMLCellValueAndStyle extends XMLCellValueAndStyle {
 
 ### 导出图片
 
-默认情况下EEC总是以值的形式导出，即使是`byte[]`也将进行toString后导出。
+默认情况下EEC总是以值的形式导出，即使是`byte[]`也将进行toString后导出，所以EEC是安全的。
 
-v0.5.10开始支持导出图片，EEC使用双检查以保证安全，避免可执行文件、木马病毒写入Excel
-- 需要显示的调用`writeAsMedia`方法指定列以`Media`格式导出
-- 检查FILE SIGNATURES是否为白名单中的图片格式，只有识别到白名单的Signatures才会写出到excel
+从v0.5.10开始支持导出图片，EEC使用以下双检查以保证安全，避免可执行文件、木马病毒写入Excel
+1. 检查是否以`Media`格式导出，用户必须显示的调用`writeAsMedia`方法指定
+2. 检查FILE SIGNATURES是否为白名单中的图片格式，只有识别到白名单的Signatures才会写出到excel
 
 默认FILE SIGNATURES白名单格式如下
 
 |扩展名 | Content-type|
 |:----:|------------|
-|png | image/png|
-|jpg | image/jpg|
-|gif | image/gif|
-|tiff | image/tiff|
-|bmp | image/bmp|
-|ico | image/x-ico|
-|emf | image/x-emf|
-|wmf | image/x-wmf|
-|webp | image/webp|
+|.png | image/png|
+|.jpg | image/jpg|
+|.gif | image/gif|
+|.tiff | image/tiff|
+|.bmp | image/bmp|
+|.ico | image/x-ico|
+|.emf | image/x-emf|
+|.wmf | image/x-wmf|
+|.webp | image/webp|
 
-EEC支持`Path`, `File`, `URL`, `byte[]`, `ByteBuffer`, `InputStream`, `base64 image`7种类型为Media，你可以使用`Column#writeAsMedia()`或者`@MediaColumn`注解来指定当前列类型为`Media`，此注解还附加了一个属性`presetEffect`用于预设图片样式
+EEC支持`Path`, `File`, `URL`, `byte[]`, `ByteBuffer`, `InputStream`, `base64 image string`7种类型为Media，你可以使用`Column#writeAsMedia()`或者`@MediaColumn`注解来指定当前列类型为`Media`，此注解还附加了一个属性`presetEffect`用于预设图片样式
 
 简单示例代码如下
 ```java
@@ -251,12 +251,12 @@ public static class Pic {
 
 new Workbook()
     .addSheet(new ListSheet<>(randomTestData()).setRowHeight(100))
-    .writeTo("F;//");
+    .writeTo(Paths.get("F://"));
 ```
 
 ![write media](./images/simplewrite/write%20media.png)
 
-EEC支持Excel内置的28种预设图片样式，内置样式使用`PresetPictureEffect`枚举类型获取，枚举的顺序与Excel中的顺序完全一致。
+EEC支持Excel内置的28种预设图片样式，内置样式使用`PresetPictureEffect`枚举类型获取，枚举的顺序与Excel中的顺序完全一致，预设样式如下：
 
 ![excel preset effects](./images/simplewrite/excel%20preset%20effects.jpg)
 
@@ -272,7 +272,7 @@ public static class Pic {
 
 new Workbook()
     .addSheet(new ListSheet<>(randomTestData()).setRowHeight(100))
-    .writeTo("F;//");
+    .writeTo(Paths.get("F://"));
 ```
 ![Rotated white](./images/simplewrite/Rotated_White%20.png)
 
@@ -280,21 +280,62 @@ new Workbook()
 
 ```java
 new Workbook()
-    .addSheet(new ListSheet<>(randomTestData()).setRowHeight(217.5).autoSize().setSheetWriter(new XMLWorksheetWriter() {
+    .addSheet(new ListSheet<>(randomTestData())
+    .setRowHeight(217.5).autoSize().setSheetWriter(new XMLWorksheetWriter() {
         @Override
         protected Picture createPicture(int column, int row) {
             Picture picture = super.createPicture(column, row);
+            // 某些效果会加边框、倒影或者旋转所以这里增加padding的大小以显示完整的效果
             picture.padding = 15 << 24 | 15 << 16 | 35 << 8 | 15;
             PresetPictureEffect[] effects = PresetPictureEffect.values();
             // 添加效果
             picture.effect = effects[row - 2].getEffect();
             return picture;
         }
-})).writeTo("F://");
+})).writeTo(Paths.get("F://"));
 ```
 
+如下图展示 A列是枚举值，B列是对应的效果
 ![preset effect](./images/simplewrite/preset%20effect.jpg)
 
-**注意：自适应列宽对media列无效，它总是以固定宽度显示**
+**注意：自适应列宽对`Media`列无效，它总是以固定宽度显示**
+
+#### 关于图片下载
+
+虽然EEC支持远程图片下载但能力较弱，内置下载工具仅使用`java.net.HttpURLConnection`类，它不会使用连接池也没有支持ftp以及身份鉴权，
+所以在集成的过程中如果有图片下载的话最好使用已有下载器下载，然后使用InputStream,byte[]或者ByteBuffer传入EEC，这样的话你可能需要修改实体对代码有一定的破坏性，当然你也可以自定义XMLWorksheetWriter
+将下载器集成进EEC，这样就不需要修改已有Java对象了。
+
+下面展示一段使用OkHttp做为下载器替换`java.net.HttpURLConnection`的示例，你可以使用已有任何工具替换
+
+```java
+new Workbook().addSheet(new ListSheet<>(getRemoteUrls())
+    .setColumns(new Column().setClazz(String.class).setWidth(20).writeAsMedia()).setRowHeight(100)
+    .setSheetWriter(new XMLWorksheetWriter() {
+        @Override public void downloadRemoteResource(Picture picture, String uri) throws IOException {
+            // http or https
+            if (uri.startsWith("http")) {
+                try (Response response = OkHttpClientUtil.client().newCall(new Request.Builder().url(uri).get().build()).execute()) {
+                    ResponseBody body;
+                    if (response.isSuccessful() && (body = response.body()) != null) {
+                        downloadCompleted(picture, body.bytes());
+                    }
+                } catch (IOException ex) {
+                    downloadCompleted(picture, null);
+                }
+            }
+            // ftp or ftps
+            else if (uri.startsWith("ftp")) {
+                // TODO down load from ftp server
+            }
+        }
+    })).writeTo(Paths.get("F://"));
+```
+
+通过downloadCompleted方法告诉EEC图片数据已准备好，此方法会进行文件签名检查通过后才会将图片数据写到excel中去，在捕获异常代码块中传入null告诉EEC下载失败。
+
+上面代码可以看到只需要在完成下载后调用downloadCompleted方法通知EEC，那是否可以替换为异步下载呢？答案是"YES"。以上代码只需要将`#execute()`改为`#enqueue(new Callback() {}`并在onResponse和onFailure方法中调用downloadCompleted即可。
+
+**注意：目前来说异步下载并未通过充分测试和优化，至少v0.5.10版本不要在生产环境使用**
 
 查看更多 [高级特性](./高级特性)
