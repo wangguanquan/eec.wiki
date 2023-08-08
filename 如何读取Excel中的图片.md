@@ -1,5 +1,6 @@
-从v0.4.12版本开始支持读取excel文件中的图片，目前有两种途径获取图片信息，一是从ExcelReader中获取所有图片，另一个是从各Worksheet中获取当前Worksheet包含的图片。
+导出图片请查看章节[1-导出Excel#导出图片](./1-导出Excel#导出图片)
 
+从v0.4.12版本开始支持读取excel文件中的图片，目前有两种途径获取图片信息，一是从ExcelReader中获取所有图片，另一个是从各Worksheet中获取当前Worksheet包含的图片。
 
 ```java
 // 从Workbook中获取所有图片
