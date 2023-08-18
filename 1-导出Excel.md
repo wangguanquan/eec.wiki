@@ -145,12 +145,12 @@ new Workbook("Ignore header")
 
 ### 简单数据类型导出
 
-有时候仅仅想导出最简单的数据类型，比如Integer,String，如果定义实体就显得过度设计，此时就可以向下面示例一样设置一个Column且指定类型即
+有时候仅仅想导出最简单的数据类型，比如Integer,String，如果定义实体就显得过度设计，
 
 ```java
 List<Integer> list = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 0);
 new Workbook("Integer array")
-    .addSheet(new ListSheet<>(list).setColumns(new Column().setClazz(Integer.class)))
+    .addSheet(new ListSheet<>(list))
     .writeTo(defaultTestPath);
 ```
 
@@ -310,7 +310,7 @@ new Workbook()
 
 ```java
 new Workbook().addSheet(new ListSheet<>(getRemoteUrls())
-    .setColumns(new Column().setClazz(String.class).setWidth(20).writeAsMedia()).setRowHeight(100)
+    .setColumns(new Column().setWidth(20).writeAsMedia()).setRowHeight(100)
     .setSheetWriter(new XMLWorksheetWriter() {
         @Override public void downloadRemoteResource(Picture picture, String uri) throws IOException {
             // http or https
