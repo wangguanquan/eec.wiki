@@ -2,7 +2,7 @@ EEC目前支持`ListSheet`，`ListMapSheet`，`StatementSheet`，`ResultSetSheet
 
 ### 将数据导出到excel
 
-数据导出应该是开发过程中比较常见的功能，就是这种简单功能如果使用Apache POI来开发可不是一件轻松的活，幸好EEC已经为我们做了大量的封装，使我们可以做到开箱即用，下面代码展示如何开发简单的对象数组导出功能
+数据导出应该是开发过程中比较常见的功能，可就是这种简单功能如果使用Apache POI来开发可不是一件轻松的活，幸好EEC已经为我们做了大量的封装，使我们可以做到开箱即用，下面代码展示如何开发简单的对象数组导出功能
 
 ```java
 /**
@@ -36,19 +36,22 @@ public void download(HttpServletResponse response) throws IOException {
 ```
 
 ### 强制导出forceExport
-*为了数据安全*，EEC默认只会导出标记有`@ExcelColumn`的属性，如果Student对象里未标记`@ExcelColumn`那上面代码与`EmptySheet`等效，如果不方便加入注解你也可以调用`forceExport`方法全字段导出（标记了`@IgnroeExport`注解除外）或者手动添加Column。
+
+*为了数据安全*，EEC默认只会导出标记有`@ExcelColumn`的属性，但某些情况不方便在实体中加入注解此时就可以调用`forceExport`方法全字段导出（标记了`@IgnroeExport`注解除外）。
+
+**Force Export会将实体中所有字段导出，这是非常危险的做法，不建议使用。**如果其它开发者新增了一些属性且未意识到forceExport则会出现数据泄漏风险，**为防止数据泄露推荐手动指定Column，这样的话即使对象被添加了敏感字段也不会被自动导出，降低不可预期风险发生。**
+
+示例代码如下
 
 ```java
 // 手动指定Column
-new Workbook().addSheet(new ListSheet<>(Student.randomTestData()
-        , new Column("学号", "id")
+new Workbook().addSheet(new ListSheet<>(
+        new Column("学号", "id") // "学号"为别名即Excel呈现的表头,"id"为Student实体中的字段
         , new Column("姓名", "name")
         , new Column("成绩", "score")
-    ))
+    ).setData(Student.randomTestData()))
     .writeTo(Paths.get("e:/excel"));
 ```
-
-如果其它开发者新增了一些属性且未意识到forceExport标识则会出现数据泄漏风险，**为防止数据泄露最好是指定Column导出，这样的话即使对象被人添加了新的敏感字段也不会被自动导出，降低不可预期风险发生。**
 
 ### 添加多个Worksheet
 
@@ -58,10 +61,10 @@ EEC是通过`Workbook#addSheet`方法添加Worksheet，添加的时候你可以�
 下面代码演示生成多个Worksheet
 
 ```java
-new Workbook("multiSheet")
-    .addSheet(new ListSheet<>("帐单表", checksTestData()))
-    .addSheet(new ListSheet<>("客户表", customersTestData()))
-    .addSheet(new ListSheet<>("用户客户关系表", c2CSTestData()))
+new Workbook("multi-sheets")
+    .addSheet(new ListSheet<>("帐单表").setData(checksTestData()))
+    .addSheet(new ListSheet<>("客户表").setData(customersTestData()))
+    .addSheet(new ListSheet<>("用户客户关系表").setData(c2CSTestData()))
     .writeTo(Paths.get("e:/excel"));
 ```
 
@@ -69,21 +72,21 @@ new Workbook("multiSheet")
 
 ![multi-sheet.png](./images/simplewrite/multi-sheet.png)
 
-### 隐藏某个Sheet
+### 隐藏Sheet
 
-出于某些安全考虑需要隐藏某个或者某些Sheet页该如何处理呢？答案是只需要在对应的Sheet上调用`#hidden()`方法。调用该方法后数据依然会正常写出，只是该页被隐藏。
+出于某些安全考虑需要隐藏某个或多个Sheet页该如何处理呢？答案是只需要在对应的Sheet上调用`#hidden()`方法。调用该方法后数据依然会正常写出，只是该页被隐藏。
 
 下面代码演示隐藏某个Worksheet
 
 ```java
 new Workbook("multiSheet")
-    .addSheet(new ListSheet<>("帐单表", checksTestData()))
-    .addSheet(new ListSheet<>("客户表", customersTestData()).hidden()) // <- 隐藏该Sheet
-    .addSheet(new ListSheet<>("用户客户关系表", c2CSTestData()))
+    .addSheet(new ListSheet<>("帐单表").setData(checksTestData()))
+    .addSheet(new ListSheet<>("客户表").setData(customersTestData()).hidden()) // <- 隐藏该Sheet
+    .addSheet(new ListSheet<>("用户客户关系表").setData(c2CSTestData()))
     .writeTo(Paths.get("e:/excel"));
 ```
 
-导出文件如下，点击右键选择“取消隐藏”就可以还原了：
+导出文件如下，点击右键选择“取消隐藏”就可以还原了。
 
 ![hidden-sheet.png](./images/simplewrite/hidden-sheet.png)
 
@@ -129,6 +132,8 @@ protected void paging() {
 }
 ```
 
+大数据量导出请参考 [大数据量导出](./3-大数据量导出)
+
 ### 多行表头
 
 多行表头请参考 [如何设置多行表头](./如何设置多行表头)
@@ -145,7 +150,7 @@ new Workbook("Ignore header")
 
 ### 简单数据类型导出
 
-有时候仅仅想导出最简单的数据类型，比如Integer,String，如果定义实体就显得过度设计，
+有时候仅仅想导出最简单的数据类型，比如Integer,String，如果定义实体就显得过度设计，此时可以像下面示例一样导入简单类型
 
 ```java
 List<Integer> list = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 0);
@@ -218,11 +223,13 @@ public class MyXMLCellValueAndStyle extends XMLCellValueAndStyle {
 
 ### 导出图片
 
-默认情况下EEC总是以值的形式导出，即使是`byte[]`也将进行toString后导出，所以EEC是安全的。
+默认情况下EEC总是以"值"的形式导出，即使是`byte[]`也将进行toString后导出，所以EEC是安全的。
 
 从v0.5.10开始支持导出图片，EEC使用以下双检查以保证安全，避免可执行文件、木马病毒写入Excel
-1. 检查是否以`Media`格式导出，用户必须显示的调用`writeAsMedia`方法指定
+1. 检查列是否以`Media`格式导出，用户必须显示的调用`writeAsMedia`方法指定
 2. 检查FILE SIGNATURES是否为白名单中的图片格式，只有识别到白名单的Signatures才会写出到excel
+
+这里的file signatures检查并非简单的扩展名匹配，而是尝试解析文件头的少量字节进行signatures匹配，更安全的除了文件头还需要匹配文件尾，但图片一般都几百Kb甚至几Mb为了性能EEC牺牲了绝对的安全
 
 默认FILE SIGNATURES白名单格式如下
 
@@ -238,14 +245,14 @@ public class MyXMLCellValueAndStyle extends XMLCellValueAndStyle {
 |.wmf | image/x-wmf|
 |.webp | image/webp|
 
-EEC支持`Path`, `File`, `URL`, `byte[]`, `ByteBuffer`, `InputStream`, `base64 image string`7种类型为Media，你可以使用`Column#writeAsMedia()`或者`@MediaColumn`注解来指定当前列类型为`Media`，此注解还附加了一个属性`presetEffect`用于预设图片样式
+EEC支持`Path`, `File`, `URL`, `byte[]`, `ByteBuffer`, `InputStream`, `base64 image string`7种类型的Media，你可以使用`Column#writeAsMedia()`或者`@MediaColumn`注解来指定当前列类型为`Media`，此注解还附加了一个属性`presetEffect`用于预设图片样式
 
 简单示例代码如下
 ```java
 public static class Pic {
     @ExcelColumn("地址")
     private String addr;
-    @MediaColumn
+    @MediaColumn // 指定以Media形式导出
     private String url;
 }
 
@@ -266,14 +273,11 @@ EEC支持Excel内置的28种预设图片样式，内置样式使用`PresetPictur
 public static class Pic {
     @ExcelColumn("地址")
     private String addr;
-    @MediaColumn(presetEffect = PresetPictureEffect.Rotated_White)
+    @MediaColumn(presetEffect = PresetPictureEffect.Rotated_White) // 指定以Media形式导出并添加图片效果
     private String url;
 }
-
-new Workbook()
-    .addSheet(new ListSheet<>(randomTestData()).setRowHeight(100))
-    .writeTo(Paths.get("F://"));
 ```
+
 ![Rotated white](./images/simplewrite/Rotated_White%20.png)
 
 以上是为整列设置样同的图片样式，我们也可以自定义`XMLWorksheetWriter`为每列设置不同样式
@@ -296,14 +300,49 @@ new Workbook()
 ```
 
 如下图展示 A列是枚举值，B列是对应的效果
+
 ![preset effect](./images/simplewrite/preset%20effect.jpg)
+
+PresetPictureEffect枚举中英文对照表
+
+中文              | 枚举值
+-----------------|-------
+无               | None
+简单框架，白色     | SimpleFrame_White
+棱台亚光，白色     | BeveledMatte
+金属框架           | MetalFrame
+矩形投影           | DropShadowRectangle
+映像圆角矩形       | ReflectedRoundedRectangle
+柔化边缘矩形       | SoftEdgeRectangle
+双框架，黑色       | DoubleFrame
+厚重亚光，黑色     | ThickMatte
+简单框架，黑色     | SimpleFrame_Black
+棱台形椭圆，黑色   | BeveledOval
+复杂框架，黑色     | CompoundFrame
+中等复杂框架，黑色 | ModerateFrame
+居中矩形阴影       | CenterShadowRectangle
+圆形对角，白色     | RoundedDiagonalCorner
+剪去对角，白色     | SnipDiagonalCorner
+中等复杂框架，白色 | ModerateFrame
+旋转，白色         | Rotated
+透视阴影，白色     | PerspectiveShadow
+松散透视，白色     | RelaxedPerspective
+柔化边缘椭圆       | SoftEdgeOval
+棱台矩形           | BevelRectangle
+棱台透视           | BevelPerspective
+映像右透视         | ReflectedPerpsectiveRight
+棱台左透视，白色   | BevelPerspectiveLeft
+映像棱台，黑色     | ReflectedBevel
+映像棱台，白色     | ReflectedBevel_White
+金属圆角矩形       | MetalRoundedRectangle
+金属椭圆           | MetalOval
 
 **注意：自适应列宽对`Media`列无效，它总是以固定宽度显示**
 
 #### 关于图片下载
 
 虽然EEC支持远程图片下载但能力较弱，内置下载工具仅使用`java.net.HttpURLConnection`类，它不会使用连接池也没有支持ftp以及身份鉴权，
-所以在集成的过程中如果有图片下载的话最好使用已有下载器下载，然后使用InputStream,byte[]或者ByteBuffer传入EEC，这样的话你可能需要修改实体对代码有一定的破坏性，当然你也可以自定义XMLWorksheetWriter
+所以在集成的过程中如果有图片下载的话最好使用已有下载器，然后使用InputStream,byte[]或者ByteBuffer传入EEC，这样的话你可能需要修改实体对代码有一定的破坏性，当然你也可以自定义XMLWorksheetWriter
 将下载器集成进EEC，这样就不需要修改已有Java对象了。
 
 下面展示一段使用OkHttp做为下载器替换`java.net.HttpURLConnection`的示例，你可以使用已有任何工具替换
@@ -334,7 +373,7 @@ new Workbook().addSheet(new ListSheet<>(getRemoteUrls())
 
 通过downloadCompleted方法告诉EEC图片数据已准备好，此方法会进行文件签名检查通过后才会将图片数据写到excel中去，在捕获异常代码块中传入null告诉EEC下载失败。
 
-上面代码可以看到只需要在完成下载后调用downloadCompleted方法通知EEC，那是否可以替换为异步下载呢？答案是"YES"。以上代码只需要将`#execute()`改为`#enqueue(new Callback() {}`并在onResponse和onFailure方法中调用downloadCompleted即可。
+上面代码可以看到只需要在完成下载后调用downloadCompleted方法通知EEC，那是否可以替换为异步下载呢？答案是"YES"。以上代码只需要将`#execute()`改为`#enqueue(new Callback() {}`并在onResponse和onFailure方法中调用downloadCompleted即可实现异步下载。
 
 **注意：目前来说异步下载并未通过充分测试和优化，至少v0.5.10版本不要在生产环境使用**
 

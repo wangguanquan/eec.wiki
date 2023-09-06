@@ -2,6 +2,8 @@ EEC极大的简化了java处理excel文件，无论是读还是写都可以使�
 
 ### 引用
 
+eec支持xlsx格式读写，eec-e3-support支持xls格式读，请按需引用。*另外eec-e3-support无法单独引用，它依赖于eec*
+
 - 如果你使用maven或gradle等管理工具，你可以在 [Search Maven](https://search.maven.org/search?q=org.ttzero) 搜索关键词`org.ttzero`或者`eec`来查找所有版本的eec和eec-e3-support，建议使用最新版本。
 
 - 如果你没有使用管理工具，那么你可以 [点击此处](https://github.com/wangguanquan/eec/releases) 下载jar包，然后添加到classpath来使用。

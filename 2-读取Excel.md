@@ -25,7 +25,7 @@
 }
 ```
 
-可以看到，除了多一个Worksheet维度外，两段代码几乎一致，并且功能也一样，都是按行读取数据并输出。
+可以看到，两段代码几乎一致，并且功能也一样，都是按行读取数据并输出。
 
 大多数场景都需要将行数据转为对象然后进行其它逻辑，典型的处理流程可能如下图
 
@@ -35,9 +35,9 @@
 +------+     +-------+      +--------+      +---------+
 ```
 
-像这种场景使用EEC将非常贴合，因为ExcelReader提供的就是标准的Stream流，第一层是`Stream<Sheet>`，第二层是`Stream<Row>`，流处理的最大特点就是将大任务拆分成几个小任务。
+像这种场景使用EEC将非常贴合，因为ExcelReader提供了标准的Stream流，第一层是`Stream<Sheet>`，第二层是`Stream<Row>`，流处理的最大特点就是将大任务拆分成几个小任务。
 
-我们假定一个场景，实现一个提供文件上传功能，该功能允许用户上传商品数据，程序读取文件后进行内容检查（我可不希望上传一些违规的内容污染服务器），最后将检查通过的商品调用商品服务进行商品上架。
+我们假定一个场景，实现一个提供文件上传功能，该功能允许用户上传商品数据，程序读取文件后进行内容检查（我可不希望上传一些违规的内容污染服务器），最后将检查通过的商品通过商品中台进行商品上架。
 
 这样的经典场景可以使用如下代码实现
 ```java
@@ -53,7 +53,7 @@ try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
         // 合规检查，检查文本或者图片是否违规
         .filter(g -> redLineDetectService.checkText(g.getGoodsName()) && redLineDetectService.checkImage(g.getImage()))
         
-        // 调用商品服务上架
+        // 调用商品中台上架
         .forEach(goodsService::publish);
 } catch (IOException ex) {
     ex.printStackTrace();
@@ -64,7 +64,7 @@ try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
 
 ### 批量处理行逻辑
 
-上面的场景示例展现了简洁明了的流处理，但one-by-one上架可能会拖慢系统速度，此时就有批量处理场景，但是标准的流仅提供单行数据，应该如何改进呢？
+上面的场景示例展现了简明的流处理，但one-by-one上架可能会拖慢系统速度，此时就有批量处理场景，但是标准的流仅提供单行数据，应该如何改进呢？
 
 呃。。。与其说是改进不如说是退化，`Sheet`接口提供iterator和dataIterator两种迭代器，可以使用迭代器收集数据，代码如下：
 
@@ -93,13 +93,15 @@ try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
 
 ### 获取文件包含多少行
 
-EEC并不直接提供获取总行数的方法（有一个被标记为过时的`Sheet#getSize`方法目前仍然可以使用），推荐使用`Sheet#getDimension`方法替换，该方法会返回一个`Dimension`对象包含`firstRow` `lastRow` `firstColumn` `lastColumn`4个属性，细心的你一定发现了这4个属性将定位整个文档的有效范围。
+EEC并不提供获取总行数的方法（有一个被标记为过时的`Sheet#getSize`方法目前仍然可以使用），推荐使用`Sheet#getDimension`方法替换，该方法会返回一个`Dimension`对象包含`firstRow` `lastRow` `firstColumn` `lastColumn`4个属性，细心的你一定发现了这4个属性将定位整个文档的有效范围。
 取有效数据行数可以通过计算`dimension.lastRow - dimension.firstRow + 1`得到。
 
-对于标准的Office Open XML来说该范围值被写到了各worksheet的头部，大致像这样`<dimension ref="A1:F10"/>`，所以标准的Excel可以快速获得有效数据的范围。
+对于标准的Office Open XML来说该范围值被写到了各worksheet的头部，大致像这样`<dimension ref="A1:F10"/>`，所以标准的Excel可以快速获得。
 但是并非所有工具都采用Office标准，比如POI导出的文件就不会写此属性，读取这类文件EEC做如下处理：将指针指向文件末尾，然后读取最后一个单元格的范围，将此范围做为有效数据范围，这有可能导致列范围不准确的问题。
 
-总的来说获取文件范围的时间复杂度趋近于O(1)
+总的来说获取文件范围的时间复杂度趋近于O(1)，需要注意的是此属性并非可信任的，最好不要在代码中使用此值做强检验
+
+v0.5.11开始并不会解压原始文件，所以无法用上面的方法将指针移到文件末尾以快速获取最后一个单元格范围，调用`Sheet#getDimension`方法将从头开始匹配单元格范围所以此方法将消耗更多的时间
 
 ### 反复读取
 
@@ -231,7 +233,7 @@ List<O> list = reader.sheet(0).rows().map(row -> {
 
 ### Row#toMap行数据转Map
 
-v0.5.6Row提供toMap方法将行数据转为Map，为了保证列顺序所以Map实际为LinkedHashMap，Key为表头 Value为Cell值，对于使用`Row#header`指定的多表头Key将以`A1:A2:A3`形式拼接而成，
+v0.5.6Row提供toMap方法将行数据转为Map，此方法将行数据转换为LinkedHashMap以保证列顺序，Key为表头 Value为Cell值，对于多表头Key将以`A1:A2:A3`形式拼接而成
 
 ### isEmpty与isBlank的区别
 
@@ -241,10 +243,14 @@ v0.5.6提供了新的空单元格判断方法`Row#isBlank`，该方法与原有�
 
 ![isBlank](./images/others/blank_empty.png)
 
+### 读取行号
+
+你可以使用`Row#getRowNum`方法或者使用`@RowNum`注解来获取原始文件行号，与你打开Excel所见一样此行号从1开始
+
 ### xlsx和xls格式
 
-大家应该对POI读取xls和xlsx两种格式需要两套API并不陌生吧，我当年也是被折磨死去活来，并且POI处理xls消耗内存太大，往往读几MB的文件就需要上百MB内存。
-EEC统一了两种格式的API，换句话说你不需要关心该文件是xls还是xlsx，读取时EEC根据文件头来判断格式，然后选择使用何种方式解析文件，且EEC读取xls消耗极小的内存，极限测试约**1G**的100万行xls文件，使用Easyexcel需要约**5G**内存，而EEC仅需要**7MB**内存。
+大家应该对POI读取xls和xlsx两种格式需要两套API并不陌生吧，POI处理xls消耗内存极大，往往读几MB的文件就需要上百MB内存。
+EEC统一了两种格式的API，换句话说你不需要关心该文件是xls还是xlsx，读取时EEC根据文件头来判断格式，然后选择使用何种方式解析文件。EEC读取xls消耗极小的内存，极限测试约**1G**的100万行xls文件，使用Easyexcel需要约**5G**内存，而EEC仅需要**7MB**内存。
 
 我分别对EEC和Easyexcel进行了极限内存测试，也就是跑完测试不抛异常时的最小内存，结果如下。
 
