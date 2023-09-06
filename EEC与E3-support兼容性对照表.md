@@ -7,6 +7,10 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.10">0.5.10</a></td><td>2023-08-20<br/>
+- 修复单元格长度过长导致内容错位的异常(#354)<br/>
+- 支持导出图片
+</td><td>0.5.10</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.9">0.5.9</a></td><td>2023-05-10<br/>
 - 修复dom4j默认构造器容易造成XXE安全漏洞<br/>
 - v0.5.x 升级到 v0.5.9<br/>
