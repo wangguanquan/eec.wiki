@@ -365,7 +365,7 @@ new Workbook().addSheet(new ListSheet<>(getRemoteUrls())
             }
             // ftp or ftps
             else if (uri.startsWith("ftp")) {
-                // TODO down load from ftp server
+                // TODO download from ftp server
             }
         }
     })).writeTo(Paths.get("F://"));
