@@ -30,27 +30,9 @@ public void download(HttpServletResponse response) throws IOException {
     // 查询数据
     List<Student> students = studentService.list();
 
-    new Workbook().addSheet(new ListSheet<>(students)).writeTo(response.getOutputStream());
+    new Workbook().addSheet(new ListSheet<>(students)).writeTo(response.getOutputStream()); // <- 直接写到Response流
 }
 
-```
-
-### 强制导出forceExport
-
-*为了数据安全*，EEC默认只会导出标记有`@ExcelColumn`的属性，但某些情况不方便在实体中加入注解此时就可以调用`forceExport`方法全字段导出（标记了`@IgnroeExport`注解除外）。
-
-**Force Export会将实体中所有字段导出，这是非常危险的做法，不建议使用。**如果其它开发者新增了一些属性且未意识到forceExport则会出现数据泄漏风险，**为防止数据泄露推荐手动指定Column，这样的话即使对象被添加了敏感字段也不会被自动导出，降低不可预期风险发生。**
-
-示例代码如下
-
-```java
-// 手动指定Column
-new Workbook().addSheet(new ListSheet<>(
-        new Column("学号", "id") // "学号"为别名即Excel呈现的表头,"id"为Student实体中的字段
-        , new Column("姓名", "name")
-        , new Column("成绩", "score")
-    ).setData(Student.randomTestData()))
-    .writeTo(Paths.get("e:/excel"));
 ```
 
 ### 添加多个Worksheet
@@ -89,6 +71,24 @@ new Workbook("multiSheet")
 导出文件如下，点击右键选择“取消隐藏”就可以还原了。
 
 ![hidden-sheet.png](./images/simplewrite/hidden-sheet.png)
+
+### 强制导出ForceExport
+
+*为了数据安全*EEC默认只会导出标记有`@ExcelColumn`的属性，但某些情况不方便在实体中加入注解此时就可以调用`forceExport`方法全字段导出（标记了`@IgnroeExport`注解除外）。
+
+**Force Export会将实体中所有字段导出，这是非常危险的做法，不建议使用。**如果其它开发者新增了一些属性且未意识到forceExport则会出现数据泄漏风险，**为防止数据泄露推荐手动指定Column，这样的话即使对象被添加了敏感字段也不会被自动导出，降低不可预期风险发生。**
+
+示例代码如下
+
+```java
+// 手动指定Column
+new Workbook().addSheet(new ListSheet<>(
+        new Column("学号", "id") // "学号"为别名即Excel呈现的表头,"id"为Student实体中的字段
+        , new Column("姓名", "name")
+        , new Column("成绩", "score")
+    ).setData(Student.randomTestData()))
+    .writeTo(Paths.get("e:/excel"));
+```
 
 ### 关于自动分页
 
