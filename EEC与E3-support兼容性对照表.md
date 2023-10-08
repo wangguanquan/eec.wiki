@@ -7,6 +7,14 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.11">0.5.11</a></td><td>2023-10-08<br/>
+- 优化ExcelReader性能<br/>
+- 增加`setHeaderColumnReadOption`方法提高ExcelReader丰富性<br/>
+- 修复读取16进制转义字符时出现乱码问题<br/>
+- 修复非法UTF8字符导致写文件异常<br/>
+- 无数据且能获取表头信息时正常写表头(#361)<br/>
+- 屏蔽JDK17以上版本使用ExcelReader抛异常的问题
+</td><td>0.5.11</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.10">0.5.10</a></td><td>2023-08-20<br/>
 - 修复单元格长度过长导致内容错位的异常(#354)<br/>
 - 支持导出图片
