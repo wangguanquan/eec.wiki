@@ -179,7 +179,7 @@ v0.5.11支持指定额外属性以丰富Row转对象时的列匹配，目前支�
 
 ```java
 reader.sheet(0)
-    .forceImport()             // <- 没有ExcelColumn的列使用field name匹配
+    .forceImport()             // <- 没有ExcelColumn注解的列使用field name匹配
     .headerColumnIgnoreCase()  // <- 忽略大小写匹配
     .headerColumnToCamelCase() // <- 下划线转驼峰匹配
     .dataRows().map(row -> row.to(U.class))
