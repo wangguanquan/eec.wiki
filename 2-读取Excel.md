@@ -173,6 +173,19 @@ v0.5.6提供了新的空单元格判断方法`Row#isBlank`，该方法与原有�
 
 你可以使用`Row#getRowNum`方法或者使用`@RowNum`注解来获取原始文件行号，与你打开Excel所见一样此行号从1开始
 
+### 额外属性
+
+v0.5.11支持指定额外属性以丰富Row转对象时的列匹配，目前支持的属性有`Force Import`(无ExcelColumn注解强制匹配), `Ignore Case `(忽略大小写)和`Camel Case`(下划线转驼峰)三种属性，*属性间可以自由组合*
+
+```java
+reader.sheet(0)
+    .forceImport()             // <- 没有ExcelColumn注解的列使用field name匹配
+    .headerColumnIgnoreCase()  // <- 忽略大小写匹配
+    .headerColumnToCamelCase() // <- 下划线转驼峰匹配
+    .dataRows().map(row -> row.to(U.class))
+    .collect(Collectors.toList());
+```
+
 ### xlsx和xls格式
 
 大家应该对POI读取xls和xlsx两种格式需要两套API并不陌生吧，POI处理xls消耗内存极大，往往读几MB的文件就需要上百MB内存。
