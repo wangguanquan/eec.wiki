@@ -176,7 +176,7 @@ EEC内置处理如下类型，并按照文本居左，数字居右，日期/bool
 public class MyXMLCellValueAndStyle extends XMLCellValueAndStyle {
 
     @Override
-    public void unknownType(int row, Cell cell, Object e, Column hc, Class<?> clazz) {
+    public void unknownType(Row row, Cell cell, Object e, Column hc, Class<?> clazz) {
         // 如果认别到自定义枚举则输出枚举desc字段
         if (clazz == PlatformEnum.class) {
             cell.setSv(((PlatformEnum) e).getDesc());
@@ -201,7 +201,7 @@ new Workbook()
 ```java
 public class MyXMLCellValueAndStyle extends XMLCellValueAndStyle {
     @Override
-    public void reset(int row, Cell cell, Object e, Column hc) {
+    public void reset(Row row, Cell cell, Object e, Column hc) {
         // 调用预处理方法
         preCellValue(row, cell, e, hc, hc.getClazz(), hc.processor != null);
         if (hc.processor == null) {
@@ -209,7 +209,7 @@ public class MyXMLCellValueAndStyle extends XMLCellValueAndStyle {
         }
     }
 
-    void preCellValue(int row, Cell cell, Object e, Column hc, Class<?> clazz, boolean hasProcessor) {
+    void preCellValue(Row row, Cell cell, Object e, Column hc, Class<?> clazz, boolean hasProcessor) {
         // TODO 前置处理内置类型
         if (isString(clazz)) {
             cell.setSv("##" + e + "##");
