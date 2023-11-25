@@ -7,7 +7,7 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
-<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.12">0.5.12</a></td><td>2023-11-25<br/>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.12">0.5.12</a></td><td>??<br/>
 - 移除watch改用slf4j输出日志<br/>
 - 新增进度窗口`onProgress`<br/>
 - 优化自适应列宽算法使其支持更多字体和大小<br/>
