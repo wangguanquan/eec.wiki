@@ -11,9 +11,9 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 - 移除watch改用slf4j输出日志<br/>
 - 新增进度窗口`onProgress`<br/>
 - 优化自适应列宽算法使其支持更多字体和大小<br/>
-- 数据转换器功能增强，现在支持导出/导入时双向数据转换(#362)<br/>
+- 数据转换器功能增强，ExcelColumn增加converter属性以支持导出/导入时双向数据转换(#362)<br/>
 - 支持读取xlsx格式wps的内嵌图片(#363)<br/>
-- 部分类的注释改为中文，后续会将全部注释改为中文
+- **部分类的注释改为中文，后续会将全部注释改为中文**
 </td><td>0.5.12</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.11">0.5.11</a></td><td>2023-10-08<br/>
 - 优化ExcelReader性能<br/>
