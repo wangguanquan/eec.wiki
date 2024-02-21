@@ -7,6 +7,16 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.13">0.5.13</a></td><td>2024-02-20<br/>
+- logback安全更新<br/>
+- 新增全属性工作表FullSheet以读取更多属性，它集合了MergeSheet和CalcSheet的功能<br/>
+- 新增扩展属性AutoFilter用于添加列筛选功能<br/>
+- 修复继承自ListSheet的工作表初始无法获取对象类型导致单元格空白的问题<br/>
+- 修复部分场景下边框颜色无法设置的问题<br/>
+- 修复部分Excel的indexed颜色与标准有所不同导致获取颜色不正确的问题<br/>
+- 修复部分场景读取Excel发生IndexOutOfBound异常<br/>
+- 修复HeaderStyle注解设置样式时，字段样式被全局样式替换的问题<br/>
+</td><td>0.5.13</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.12">0.5.12</a></td><td>2023-11-26<br/>
 - 移除watch改用slf4j输出日志<br/>
 - 新增进度窗口`onProgress`<br/>
