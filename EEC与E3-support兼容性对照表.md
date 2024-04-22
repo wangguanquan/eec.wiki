@@ -7,6 +7,15 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.14">0.5.14</a></td><td>2024-04-22<br/>
+- 新增数据验证Validation<br/>
+- 新增超链接注解Hyperlink<br/>
+- 新增模板工作表TemplateSheet<br/>
+- 新增TypeCastException用于Row转对象时如果出现类型转换异常时携带行列等信息<br/>
+- ListSheet新增data-supplier减化分片开发难度<br/>
+- 新增zoomScale扩展属性支持设置工作表缩放比例<br/>
+- 修复读取双色填充样式时抛异常
+</td><td>0.5.14</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.13">0.5.13</a></td><td>2024-02-20<br/>
 - logback安全更新<br/>
 - 新增全属性工作表FullSheet以读取更多属性，它集合了MergeSheet和CalcSheet的功能<br/>
@@ -15,7 +24,7 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 - 修复部分场景下边框颜色无法设置的问题<br/>
 - 修复部分Excel的indexed颜色与标准有所不同导致获取颜色不正确的问题<br/>
 - 修复部分场景读取Excel发生IndexOutOfBound异常<br/>
-- 修复HeaderStyle注解设置样式时，字段样式被全局样式替换的问题<br/>
+- 修复HeaderStyle注解设置样式时，字段样式被全局样式替换的问题
 </td><td>0.5.13</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.12">0.5.12</a></td><td>2023-11-26<br/>
 - 移除watch改用slf4j输出日志<br/>
