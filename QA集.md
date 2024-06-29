@@ -56,7 +56,7 @@ public class StatusConvert implements Converter<Integer> {
     final String[] statusDesc = { "未开始", "进行中", "完结", "中止" };
 
     @Override
-    public Integer reversion(String v) {
+    public Integer reversion(String v, Class<?> filedClazz) {
         for (int i = 0; i < statusDesc.length; i++) {
             if (statusDesc[i].equals(v)) {
                 return i;
