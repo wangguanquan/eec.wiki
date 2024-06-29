@@ -1,8 +1,8 @@
-EEC极大的简化了java处理excel文件，无论是读还是写都可以使用一行代码完成，你可以非常快速的从POI或easyexcel切换到EEC，本文将介绍如何快速集成EEC。
+EEC极大的简化了java处理excel文件的复杂性，无论是读还是写都可以使用一行代码完成，你可以非常快速的从POI或easyexcel切换到EEC，本文将介绍如何快速集成EEC。
 
 ### 引用
 
-eec支持xlsx格式读写，eec-e3-support支持xls格式读，请按需引用。*另外eec-e3-support无法单独引用，它依赖于eec*
+eec支持xlsx格式读和写，eec-e3-support支持xls格式读，请按需引用。*另外eec-e3-support无法单独引用，它依赖于eec*
 
 - 如果你使用maven或gradle等管理工具，你可以在 [Search Maven](https://search.maven.org/search?q=org.ttzero) 搜索关键词`org.ttzero`或者`eec`来查找所有版本的eec和eec-e3-support，建议使用最新版本。
 
@@ -43,4 +43,4 @@ public void testRead() {
 }
 ```
 
-如你所见使用EEC操作excel文件甚至比写普通的文本文件更简单，还要啥CSV还要啥自行车。
+如你所见使用EEC操作excel文件甚至比写普通的文本文件更简单，还要啥自行车。

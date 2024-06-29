@@ -21,7 +21,7 @@ public void exportStudent(List<Student> students) throws IOException {
 
 ```java
 /**
- * 直接将excell输出到流
+ * 直接将excel输出到流
  */
 @GetMapping("/download")
 public void download(HttpServletResponse response) throws IOException {
