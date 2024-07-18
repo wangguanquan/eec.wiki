@@ -7,10 +7,13 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.17">0.5.17</a></td><td>2024-07-18<br/>
+- 修复部分情况下Row#toMap抛下标越界问题(#380)
+</td><td rowspan="3">0.5.15</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.16">0.5.16</a></td><td>2024-06-29<br/>
 - 输入转换Converter#reversion增加数据类型提升扩展性(#376)， [兼容问题参考](./版本兼容性升级指引)<br/>
 - 修复读取自定义theme颜色会出现偏差的问题
-</td><td rowspan="2">0.5.15</td></tr>
+</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.15">0.5.15</a></td><td>2024-05-21<br/>
 - 修复onProgress出现越界问题<br/>
 - 修复data-supplier计算offset出现偏差使得导出数据缺失的问题<br/>
