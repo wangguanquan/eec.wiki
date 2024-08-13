@@ -7,9 +7,16 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.18">0.5.18</a></td><td>2024-07-13<br/>
+- 增加CSVSheet的兼容性, Excel转CSV支持保存BOM<br/>
+- 增加ResultSetSheet的类型兼容性<br/>
+- ListMapSheet支持泛型<br/>
+- 删除I18N相关代码降低复杂度<br/>
+- 精简BloomFilter降低复杂度，精简后仅支持String类型
+</td><td rowspan="4">0.5.15</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.17">0.5.17</a></td><td>2024-07-18<br/>
 - 修复部分情况下Row#toMap抛下标越界问题(#380)
-</td><td rowspan="3">0.5.15</td></tr>
+</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.16">0.5.16</a></td><td>2024-06-29<br/>
 - 输入转换Converter#reversion增加数据类型提升扩展性(#376)， [兼容问题参考](./版本兼容性升级指引)<br/>
 - 修复读取自定义theme颜色会出现偏差的问题
