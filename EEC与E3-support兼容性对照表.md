@@ -7,7 +7,12 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
-<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.18">0.5.18</a></td><td>2024-07-13<br/>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.19">0.5.19</a></td><td>2024-09-22<br/>
+- 支持增加自定义属性<br/>
+- 支持设置“只读”标识，设置只读后打开Excel后无法编辑<br/>
+- 删除部分已标记为过时的方法
+</td><td>0.5.19</td></tr>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.18">0.5.18</a></td><td>2024-08-13<br/>
 - 增加CSVSheet的兼容性, Excel转CSV支持保存BOM<br/>
 - 增加ResultSetSheet的类型兼容性<br/>
 - ListMapSheet支持泛型<br/>
