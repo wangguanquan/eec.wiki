@@ -134,3 +134,7 @@ new Workbook()
 | AUTO_FILTER  | 筛选        | Dimension |
 | DATA_VALIDATION |  数据验证 | List&lt;Validation&gt; |
 | ZOOM_SCALE   | 缩放        |  Integer |
+
+### 可能出现的几种异常
+- java.lang.NoSuchMethodError: org.dom4j.io.SAXReader.createDefault()Lorg/dom4j/io/SAXReader;
+    这个异常是因为dom4j版本不一致，EEC使用的是org.dom4j:dom4j:2.1.3，如果项目中已引入dom4j则需要排除已有的低版本dom4j，低版本dom4j存在XXE安全漏洞不建议使用
