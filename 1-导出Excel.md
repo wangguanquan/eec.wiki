@@ -155,7 +155,7 @@ new Workbook("Ignore header")
 ```java
 List<Integer> list = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 0);
 new Workbook("Integer array")
-    .addSheet(new ListSheet<>(list))
+    .addSheet(new SimpleSheet<>(list))
     .writeTo(defaultTestPath);
 ```
 
