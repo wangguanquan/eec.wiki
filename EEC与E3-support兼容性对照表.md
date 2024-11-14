@@ -7,7 +7,7 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
-<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.20">0.5.20</a></td><td>2024-09-22<br/>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.20">0.5.20</a></td><td>2024-11-13<br/>
 - 新增SimpleSheet简单工作表，简化导出的数据格式<br/>
 - CSVSheetWriter新增分隔符delimiter属性<br/>
 - 提升OpenJDK8-21的兼容性
