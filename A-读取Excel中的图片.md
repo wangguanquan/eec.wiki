@@ -27,7 +27,7 @@ if (pictures != null) {
     // Copy images
     for (Drawings.Picture pic : pictures) {
         // 将图片复制到d盘
-        Path dest = Paths.get("d:/excel", pic.sheet.getName(), pic.localPath.getFileName().toString());
+        Path dest = Paths.get("F:/excel", pic.sheet.getName(), pic.localPath.getFileName().toString());
         if (!Files.exists(dest.getParent())) FileUtil.mkdir(dest.getParent());
         Files.copy(pic.localPath, dest, StandardCopyOption.REPLACE_EXISTING);
     }

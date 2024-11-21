@@ -11,7 +11,7 @@ new Workbook()
         , new Column("字符串(EN)", "sen").setFont(new Font("Trebuchet MS", 20))
         , new Column("字符串(中文)", "scn").setFont(new Font("微软雅黑", 8))
         , new Column("日期", "iv").setNumFmt("yyyy-mm-dd hh:mm:ss").setFont(new Font("华文行楷", 14))
-        )).writeTo(Paths.get("1.xlsx"));
+        )).writeTo(Paths.get("F:/excel/1.xlsx"));
 ```
 
 ![自动列宽2](./images/styles/auto_width2.png)
@@ -23,7 +23,7 @@ new Workbook()
 ```java
 new Workbook()
     .addSheet(new EmptySheet().ignoreHeader()) // <- 忽略表头
-    .writeTo(Paths.get("1.xlsx"));
+    .writeTo(Paths.get("F:/excel/1.xlsx"));
 ```
 
 ### 如何进行数据转换
@@ -38,7 +38,7 @@ new Workbook()
          new Column("学号", "id"),
          new Column("姓名", "name"),
          new Column("成绩", "score", n -> (int) n < 60 ? "不合格" : n)
-    )).writeTo(Paths.get("1.xlsx"));
+    )).writeTo(Paths.get("F:/excel/1.xlsx"));
 ```
 
 ConversionProcessor只支持输出转换，如果需要输入转换的话则需要使用`Converter`接口，它具有两个方法：一个为`conversion`输出转换，一个为`reversion`输入转换
@@ -82,7 +82,7 @@ public class StatusConvert implements Converter<Integer> {
 new Workbook()
     .addSheet(new ListSheet<>(Item.randomTestData())
         .setCellValueAndStyle(new XMLZebraLineCellValueAndStyle(new Fill(PatternType.solid, Color.orange))))
-    .writeTo(Paths.get("斑马线.xlsx"));
+    .writeTo(Paths.get("F:/excel/斑马线.xlsx"));
 ```
 
 ### 如何设置自适应列宽
@@ -94,18 +94,18 @@ new Workbook()
     .setAutoSize(true)   // <- 作用于工作薄，所有工作表都自适应列宽
     .addSheet(new EmptySheet())
     .addSheet(new EmptySheet())
-    .writeTo(Paths.get("1.xlsx"));
+    .writeTo(Paths.get("F:/excel/1.xlsx"));
 
 new Workbook()
     .addSheet(new EmptySheet().autoSize()) // <- 作用于工作表
-    .writeTo(Paths.get("1.xlsx"));
+    .writeTo(Paths.get("F:/excel/1.xlsx"));
 
 new Workbook()
     .addSheet(new ListSheet<>(
         new Column("学号", "id"),
         new Column("姓名", "name").autoSize(), // <- 作用某一列
         new Column("成绩", "score"))
-    ).writeTo(Paths.get("1.xlsx"));
+    ).writeTo(Paths.get("F:/excel/1.xlsx"));
 ```
 
 ### 如何设置缩放
@@ -115,7 +115,7 @@ new Workbook()
 ```java
 new Workbook()
     .addSheet(new EmptySheet().putExtProp(Const.ExtendPropertyKey.ZOOM_SCALE, 70)) // <- 设置70%缩放
-    .writeTo(Paths.get("1.xlsx"));
+    .writeTo(Paths.get("F:/excel/1.xlsx"));
 ```
 
 ![缩放](./images/others/zoom%20scale.png)

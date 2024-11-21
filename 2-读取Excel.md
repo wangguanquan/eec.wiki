@@ -7,7 +7,7 @@
 ```java
 // 读取TXT文件
 @Test public void testReadText() {
-    try (Stream<String> line = Files.lines(Paths.get("./1.txt"))) {
+    try (Stream<String> line = Files.lines(Paths.get("F:/excel/1.txt"))) {
         // 按行读取并打印
         line.forEach(System.out::println);
     } catch (IOException ex) {
@@ -16,7 +16,7 @@
 }
 // 读取Excel
 @Test public void testReadExcel() {
-    try (ExcelReader reader = ExcelReader.read(Paths.get("./1.xlsx"))) {
+    try (ExcelReader reader = ExcelReader.read(Paths.get("F:/excel/1.xlsx"))) {
         // 按行读取第1个Sheet并打印
         reader.sheet(0).rows().forEach(System.out::println);
     } catch (IOException ex) {
@@ -31,7 +31,7 @@
 
 ```
 +------+     +--------+       +--------+      +---------+
-| 读取 | ->  | 过滤器1 |  ->  | 过滤器2 |  ->  | 逻辑处理 |
+| 读取  | ->  | 过滤器1 |  ->   | 过滤器2 |  ->  | 逻辑处理 |
 +------+     +--------+       +--------+      +---------+
 ```
 
@@ -42,19 +42,19 @@
 这样的经典场景可以使用如下代码实现
 ```java
 // 假定已将文件写到某台服务器或OSS服务器
-try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
+try (ExcelReader reader = ExcelReader.read(Paths.get("F:/excel/goods.xlsx"))) {
     reader.sheet(0).dataRows()
-        // 将行数据转为Goods对象
+// 将行数据转为Goods对象
         .map(row -> row.too(Goods.class))
-        
-        // 本地的一些检查，检查一些必填项
-        .filter(this::validateGoods)
-        
-        // 合规检查，检查文本或者图片是否违规
+
+    // 本地的一些检查，检查一些必填项
+    .filter(this::validateGoods)
+
+// 合规检查，检查文本或者图片是否违规
         .filter(g -> redLineDetectService.checkText(g.getGoodsName()) && redLineDetectService.checkImage(g.getImage()))
-        
-        // 调用商品中台上架
-        .forEach(goodsService::publish);
+
+    // 调用商品中台上架
+    .forEach(goodsService::publish);
 } catch (IOException ex) {
     ex.printStackTrace();
 }
@@ -69,7 +69,7 @@ try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
 呃。。。与其说是改进不如说是退化，`Sheet`接口提供iterator和dataIterator两种迭代器，可以使用迭代器收集数据，代码如下：
 
 ```java
-try (ExcelReader reader = ExcelReader.read(Paths.get("./goods.xlsx"))) {
+try (ExcelReader reader = ExcelReader.read(Paths.get("F:/excel/goods.xlsx"))) {
     List<Goods> batch = new ArrayList<>(100);
     for (Iterator<Row> ite = reader.sheet(0).dataIterator(); ite.hasNext(); ) {
         // 行数据转对象
@@ -109,7 +109,7 @@ Sheet提供`reset`方法，该方法会重置位置到文件头，从而起到�
 因为文件太大我们无法将数据一次读到内存再检查重复和逻辑处理，此时我们就可以使用reset做两次读文件操作
 
 ```java
-try (ExcelReader reader = ExcelReader.read(Paths.get("./large-goods.xlsx"))) {
+try (ExcelReader reader = ExcelReader.read(Paths.get("F:/excel/large-goods.xlsx"))) {
     Sheet sheet = reader.sheet(0);
     Dimension dimension = sheet.getDimension();
     // 这里没有+1，因为表头占一行

@@ -11,7 +11,7 @@ EEC目前支持`SimpleSheet`, `ListSheet`，`ListMapSheet`，`TemplateSheet`，`
 public void exportStudent(List<Student> students) throws IOException {
     new Workbook("二年级学生表") // 新增一个Workbook并指定名称，也就是Excel文件名
         .addSheet(new ListSheet<>(students)) // 添加一个Sheet页，并指定导出数据
-        .writeTo(Paths.get("e:/excel")); // 指定导出位置
+        .writeTo(Paths.get("F:/excel")); // 指定导出位置
 }
 ```
 
@@ -47,7 +47,7 @@ new Workbook("multi-sheets")
     .addSheet(new ListSheet<>("帐单表").setData(checksTestData()))
     .addSheet(new ListSheet<>("客户表").setData(customersTestData()))
     .addSheet(new ListSheet<>("用户客户关系表").setData(c2CSTestData()))
-    .writeTo(Paths.get("e:/excel"));
+    .writeTo(Paths.get("F:/excel"));
 ```
 
 导出文件如下：
@@ -65,7 +65,7 @@ new Workbook("multiSheet")
     .addSheet(new ListSheet<>("帐单表").setData(checksTestData()))
     .addSheet(new ListSheet<>("客户表").setData(customersTestData()).hidden()) // <- 隐藏该Sheet
     .addSheet(new ListSheet<>("用户客户关系表").setData(c2CSTestData()))
-    .writeTo(Paths.get("e:/excel"));
+    .writeTo(Paths.get("F:/excel"));
 ```
 
 导出文件如下，点击右键选择“取消隐藏”就可以还原了。
@@ -87,7 +87,7 @@ new Workbook().addSheet(new ListSheet<>(
         , new Column("姓名", "name")
         , new Column("成绩", "score")
     ).setData(Student.randomTestData()))
-    .writeTo(Paths.get("e:/excel"));
+    .writeTo(Paths.get("F:/excel"));
 ```
 
 ### 关于自动分页
@@ -145,7 +145,7 @@ EEC提供`Sheet#ignoreHeader`方法来忽略表头输出，当然你在表头上
 ```java
 new Workbook("Ignore header")
     .addSheet(new ListSheet<>(randomTestData()).ignoreHeader()) // <- 使用#ignoreHeader忽略表头输出
-    .writeTo(defaultTestPath);
+    .writeTo(Paths.get("F:/excel"));
 ```
 
 ### 简单数据类型导出
@@ -156,7 +156,7 @@ new Workbook("Ignore header")
 List<Integer> list = Arrays.asList(1, 2, 3, 4, 5, 6, 7, 8, 9, 0);
 new Workbook("Integer array")
     .addSheet(new SimpleSheet<>(list))
-    .writeTo(defaultTestPath);
+    .writeTo(Paths.get("F:/excel"));
 ```
 
 ### 未知的数据类型
@@ -191,7 +191,7 @@ public class MyXMLCellValueAndStyle extends XMLCellValueAndStyle {
 // 添加Worksheet时指定自定认MyXMLCellValueAndStyle即可
 new Workbook()
     .addSheet(new ListSheet<>(data).setCellValueAndStyle(new MyXMLCellValueAndStyle()))
-    .writeTo("d:/");
+    .writeTo(Paths.get("F:/excel"));
 ```
 
 以上代码展示了自定义枚举类型的特殊处理，对于没有权限修改(如对象放在公共的jar包中或者多个团队共同使用不能修改)的情况下自定义`ICellValueAndStyle`就显得特别重要了，当然如果有权限的话你也可以直接在PlatformEnum枚举内添加toString并返回desc属性，但并不建议此类做法
@@ -258,7 +258,7 @@ public static class Pic {
 
 new Workbook()
     .addSheet(new ListSheet<>(randomTestData()).setRowHeight(100))
-    .writeTo(Paths.get("F://"));
+    .writeTo(Paths.get("F:/excel"));
 ```
 
 ![write media](./images/simplewrite/write%20media.png)
@@ -296,7 +296,7 @@ new Workbook()
             picture.effect = effects[row - 2].getEffect();
             return picture;
         }
-})).writeTo(Paths.get("F://"));
+})).writeTo(Paths.get("F:/excel"));
 ```
 
 如下图展示 A列是枚举值，B列是对应的效果
@@ -368,7 +368,7 @@ new Workbook().addSheet(new ListSheet<>(getRemoteUrls())
                 // TODO download from ftp server
             }
         }
-    })).writeTo(Paths.get("F://"));
+    })).writeTo(Paths.get("F:/excel"));
 ```
 
 通过downloadCompleted方法告诉EEC图片数据已准备好，此方法会进行文件签名检查通过后才会将图片数据写到excel中去，在捕获异常代码块中传入null告诉EEC下载失败。
