@@ -76,7 +76,7 @@ new Workbook("multiSheet")
 
 *为了数据安全*EEC默认只会导出标记有`@ExcelColumn`的属性，但某些情况不方便在实体中加入注解此时就可以调用`forceExport`方法全字段导出（标记了`@IgnroeExport`注解除外）。
 
-**Force Export会将实体中所有字段导出，这是非常危险的做法，不建议使用。**如果其它开发者新增了一些属性且未意识到forceExport则会出现数据泄漏风险，**为防止数据泄露推荐手动指定Column，这样的话即使对象被添加了敏感字段也不会被自动导出，降低不可预期风险发生。**
+Force Export会将实体中所有字段导出，这是非常危险的做法**不建议使用**。如果其它开发者新增了一些属性且未意识到forceExport则会出现数据泄漏风险，**为防止数据泄露推荐手动指定Column，这样的话即使对象被添加了敏感字段也不会被自动导出，降低不可预期风险发生。**
 
 示例代码如下
 
@@ -163,11 +163,11 @@ new Workbook("Integer array")
 
 EEC内置处理如下类型，并按照文本居左，数字居右，日期/bool/char居中输出
 <table>
-<tr><td>String</td><td>CharSequence</td><td>int</td><td>Integer</td><td>short</td><td>Short</td></tr>
-<tr><td>byte</td><td>Byte</td><td>long</td><td>Long</td><td>float</td><td>Float</td></tr>
-<tr><td>double</td><td>Double</td><td>boolean</td><td>Boolean</td><td>char</td><td>Character</td></tr>
-<tr><td>BigDecimal</td><td>java.util.Date</td><td>java.sql.Date</td><td>java.sql.Timestamp</td><td>java.sql.Time</td><td>java.time.LocalDate</td></tr>
-<tr><td>java.time.LocalDateTime</td><td>java.time.LocalTime</td><td></td><td></td><td></td><td></td></tr>
+<tr><td>String</td><td>CharSequence</td><td style="text-align:right;">int</td><td style="text-align:right;">Integer</td><td style="text-align:right;">short</td><td style="text-align:right;">Short</td></tr>
+<tr><td style="text-align:right;">byte</td><td style="text-align:right;">Byte</td><td style="text-align:right;">long</td><td style="text-align:right;">Long</td><td style="text-align:right;">float</td><td style="text-align:right;">Float</td></tr>
+<tr><td style="text-align:right;">double</td><td style="text-align:right;">Double</td><td style="text-align:right;">BigDecimal</td><td style="text-align:center;">boolean</td><td style="text-align:center;">Boolean</td><td style="text-align:center;">char</td></tr>
+<tr><td style="text-align:center;">Character</td><td style="text-align:center;">java.util.Date</td><td style="text-align:center;">java.sql.Date</td><td style="text-align:center;">java.sql.Timestamp</td><td style="text-align:center;">java.sql.Time</td><td style="text-align:center;">java.time.LocalDate</td></tr>
+<tr><td style="text-align:center;">java.time.LocalDateTime</td><td style="text-align:center;">java.time.LocalTime</td><td></td><td></td><td></td><td></td></tr>
 </table>
 
 其余类型均默认调用`toString`方法输入，如果需要特殊处理则可以使用自定义`ICellValueAndStyle`类并覆写`unknownType`方法，示例如下
