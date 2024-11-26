@@ -126,7 +126,7 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 - 修复部分BUG(#264,#265)
 </td><td rowspan=4>0.5.0</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.2">0.5.2</a></td><td>2022-07-16<br/>
-- (严重)修复大量单元格字节超过1k时导致SST索引读取死循环问题(#258)<br/>
+- (严重)修复单元格字节超过1k时导致SST索引读取死循环问题(#258)<br/>
 - StatementSheet&ResultSetSheet添加StyleProcessor<br/>&nbsp;&nbsp;&nbsp;&nbsp;实现整行样式调整(#235)<br/>
 - 修复部分BUG(#257, #260)
 </td></tr>
