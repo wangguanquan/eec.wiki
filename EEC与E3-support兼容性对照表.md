@@ -7,11 +7,20 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.21">0.5.21</a></td><td>2024-12-24<br/>
+- 提升Excel转CSV时对时间类型的兼容性(#409)<br/>
+- Excel转CSV时保持Excel中的空行位置<br/>
+- 提升添加批注的便利性并开放批注的字体属性<br/>
+- 模板导出支持File和Buffer图片类型<br/>
+- 修复CSVSheet默认分割符设置为0x0的过失问题<br/>
+- 修复导出批注数量超过57344时抛异常的BUG(#404)<br/>
+- Converter方法增强，入参由String改为Row和Cell方便扩展(#405)
+</td><td rowspan="3">0.5.19</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.20">0.5.20</a></td><td>2024-11-13<br/>
 - 新增SimpleSheet简单工作表，简化导出的数据格式<br/>
 - CSVSheetWriter新增分隔符delimiter属性<br/>
 - 提升OpenJDK8-21的兼容性
-</td><td rowspan="2">0.5.19</td></tr>
+</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.19">0.5.19</a></td><td>2024-09-22<br/>
 - 支持增加自定义属性<br/>
 - 支持设置“只读”标识，设置只读后打开Excel后无法编辑<br/>
