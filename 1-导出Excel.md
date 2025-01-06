@@ -96,40 +96,16 @@ new Workbook().addSheet(new ListSheet<>(
 
 EEC是为大数据量而生，所以自然考虑到了这种情况，当数据量超过单sheet上限时会自动进行分页处理，无须用户额外处理，而大多数同类工具均是直接抛异常。
 
-自动分页部分代码解析
-```java
-/**
- * Split worksheet data
- */
-@Override
-protected void paging() {
-    // dataSize()是当前一组数据块的大小，limit是获取单个worksheet的行上限
-    int len = dataSize(), limit = getRowLimit();
-    // paging
-    if (len + rows > limit) {
-        // Reset current index
-        end = limit - rows + start; // end是标记dataSize的最后位置，因为已经超限了所以当前页只会取未超限的数据
-        shouldClose = false;
-        eof = true;
-        size = limit;
+以下示例代码展示如何导出200w行随机测试数据
 
-        int n = id;
-        for (int i = end; i < len; ) {
-            @SuppressWarnings("unchecked")
-            ListSheet<T> copy = getClass().cast(clone()); // 复制一个新的worksheet
-            copy.start = i;
-            copy.end = (i = Math.min(i + limit, len));
-            copy.size = copy.end - copy.start;
-            copy.eof = copy.size == limit;
-            workbook.insertSheet(n++, copy); // 插入到当前worksheet后面
-        }
-        // Close on the last copy worksheet
-        workbook.getSheetAt(n - 1).shouldClose = true; // 如果是最后一个分页则关闭
-    } else {
-        end = len;
-        size += len;
-    }
-}
+```java
+new Workbook()
+    // 通过onProgress观察导出进度
+    .onProgress((sheet, rows) -> System.out.println(sheet.getName() + " 已写入: " + rows))
+    // i表示已导出数据行数
+    // lastOne表示最后一个导出数据，示例表示最后一个Item
+    .addSheet(new ListSheet<Item>().setData((i, lastOne) -> i < 2000000 ? Item.randomData() : null))
+    .writeTo(Paths.get("F:/excel/200w.xlsx"));
 ```
 
 大数据量导出请参考 [大数据量导出](./3-大数据量导出)
@@ -263,6 +239,8 @@ new Workbook()
 
 ![write media](./images/simplewrite/write%20media.png)
 
+### 添加图片样式
+
 EEC支持Excel内置的28种预设图片样式，内置样式使用`PresetPictureEffect`枚举类型获取，枚举的顺序与Excel中的顺序完全一致，预设样式如下：
 
 ![excel preset effects](./images/simplewrite/excel%20preset%20effects.jpg)
@@ -373,8 +351,43 @@ new Workbook().addSheet(new ListSheet<>(getRemoteUrls())
 
 通过downloadCompleted方法告诉EEC图片数据已准备好，此方法会进行文件签名检查通过后才会将图片数据写到excel中去，在捕获异常代码块中传入null告诉EEC下载失败。
 
-上面代码可以看到只需要在完成下载后调用downloadCompleted方法通知EEC，那是否可以替换为异步下载呢？答案是"YES"。以上代码只需要将`#execute()`改为`#enqueue(new Callback() {}`并在onResponse和onFailure方法中调用downloadCompleted即可实现异步下载。
+### 性能模式
 
-**注意：目前来说异步下载并未通过充分测试和优化，至少v0.5.10版本不要在生产环境使用**
+v0.5.22开始导出功能开放性能模式，性能模式下导出性能大幅提升，经测试性能模式比普通模式导出性能提升60%～100%，但文件大小略增加5%～10%
+
+```
+# 1k～1000k 表示写入行数1～100万耗时多少毫秒 数字越小性能越好
+# 最后一列 Cells/s 表示每秒导出单元格数量  数字越大性能越好
++--------+----+------+------+------+------+--------+--------+----------+
+| TOOLS  | 1k |  5k  | 10k  | 50k  | 100k |  500k  | 1000k  | Cells/s  |
++--------+----+------+------+------+------+--------+--------+----------+
+| Eec(w) | 59 |  186 |  343 | 1600 | 3183 |  15814 |  31945 |   595788 | <- 普通模式
++--------+----+------+------+------+------+--------+--------+----------+
+| Eec(w) | 43 |  107 |  190 |  871 | 1716 |   8406 |  16681 |  1130056 | <- 性能模式89.67%↑
++--------+----+------+------+------+------+--------+--------+----------+
+|                           ↓Shared String↓                            |
++--------+----+------+------+------+------+--------+--------+----------+
+| Eec(w) | 91 |  326 |  816 | 2493 | 4568 |  21575 |  44497 |   425652 | <- 普通模式
++--------+----+------+------+------+------+--------+--------+----------+
+| Eec(w) | 67 |  243 |  668 | 1619 | 2861 |  12911 |  25428 |   722785 | <- 性能模式69.8%↑
++--------+----+------+------+------+------+--------+--------+----------+
+```
+
+#### 启用性能模式
+在原有导出方法上调用`#bestSpeed`方法即可启用性能模式
+
+```java
+new Workbook()
+    .bestSpeed() <- 启用性能模式
+    .addSheet(new EmptySheet())
+    .writeTo(Paths.get("F:/excel"));
+```
+
+#### 性能模式的本质
+或许你已经知道了xlsx本质是zip包，所以本次性能模式即调整zip压缩等级，Java的Deflater算法压缩等级从0-9共10个等级，数字越大压缩率越高，0表示无压缩仅归档。
+普通模式下压缩等级为5，性能模式下压缩等级为1，虽然数字看上去相差很大但实际对于纯文本来说它们的压缩比相差很少，正如上面的测试结果一样成品文件大小仅增加5%～10%平均增幅约7.8%， 与性能增幅相比压缩比的影响甚微尤其对于几百，几千行的Excel文件来说这点增幅可以忽略
+
+#### 内存是否增加
+不增加，性能模式仅调整压缩等级并不会影响内存使用，性能模式下10MB内存依然可以跑1～100万行数据导出测试
 
 查看更多 [高级特性](./高级特性)
