@@ -2,7 +2,7 @@
 
 从v0.4.12版本开始支持读取excel文件中的图片，目前有两种途径获取图片信息，一是从ExcelReader中获取所有图片，另一个是从各Worksheet中获取当前Worksheet包含的图片。
 
-**v0.5.12**支持读取POI的内嵌图片，读取方法不变`listPictures`将返回所有图片
+**v0.5.12**支持读取WPS的内嵌图片，读取方法不变`listPictures`将返回所有图片
 
 ```java
 // 从Workbook中获取所有图片
