@@ -7,6 +7,13 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.22">0.5.22</a></td><td>2024-12-24<br/>
+- 开放性能模式提升导出速度，<a href="1-导出Excel#性能模式">参考性能模式</a><br/>
+- 支持读取批注，xls暂不支持(#418)<br/>
+- 支持跨工作表引用Validation(#420)<br/>
+- 优化读取图片，过滤隐藏、重复节点(#414)<br/>
+- 模板工作表增加默认日期格式化
+</td><td>0.5.22</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.21">0.5.21</a></td><td>2024-12-24<br/>
 - 提升Excel转CSV时对时间类型的兼容性(#409)<br/>
 - Excel转CSV时保持Excel中的空行位置<br/>
