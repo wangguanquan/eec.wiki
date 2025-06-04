@@ -7,6 +7,9 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.24">0.5.24</a></td><td>2025-06-04<br/>
+- 修复某种情况下读取文件抛OOM异常(#435)
+</td><td rowspan="3">0.5.22</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.23">0.5.23</a></td><td>2025-05-06<br/>
 - 修复读取图片时某些特殊设置造成读取异常<br/>
 - 修复某些情况下读取共享字符串异常<br/>
@@ -14,7 +17,7 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 - 修复Dimension#toReferer方法计算结束坐标错误<br/>
 - 模板工作表新增useOriginalSheetName方法使导出的文件保持源Sheet名<br/>
 - Dimension#of方法新增特性，冒号后面无坐标时表示列尾
-</td><td rowspan="2">0.5.22</td></tr>
+</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.22">0.5.22</a></td><td>2025-02-23<br/>
 - 开放性能模式提升导出速度，<a href="1-导出Excel#性能模式">参考性能模式</a><br/>
 - 支持读取批注，xls暂不支持(#418)<br/>
