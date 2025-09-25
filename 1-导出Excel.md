@@ -32,7 +32,6 @@ public void download(HttpServletResponse response) throws IOException {
 
     new Workbook().addSheet(new ListSheet<>(students)).writeTo(response.getOutputStream()); // <- 直接写到Response流
 }
-
 ```
 
 ### 添加多个Worksheet
@@ -75,7 +74,6 @@ new Workbook("multiSheet")
 ### 强制导出ForceExport
 
 *为了数据安全*EEC默认只会导出标记有`@ExcelColumn`的属性，但某些情况不方便在实体中加入注解此时就可以调用`forceExport`方法全字段导出（标记了`@IgnroeExport`注解除外）。
-
 Force Export会将实体中所有字段导出，这是非常危险的做法**不建议使用**。如果其它开发者新增了一些属性且未意识到forceExport则会出现数据泄漏风险，**为防止数据泄露推荐手动指定Column，这样的话即使对象被添加了敏感字段也不会被自动导出，降低不可预期风险发生。**
 
 示例代码如下
@@ -90,10 +88,60 @@ new Workbook().addSheet(new ListSheet<>(
     .writeTo(Paths.get("F:/excel"));
 ```
 
+### 分批写数据
+EEC支持`PULL`和`PUSH`两种模式写数据，`PUSH`模式从v0.5.26开始支持，当前版本只有继承`ListSheet`才支持(`ListMapSheet`,`SimpleSheet`)，其它Sheet暂时不支持
+
+#### PULL模式
+PULL模式由各WorksheetWriter触发取数，写数据前向Sheet索要数据，写完一批再索要一批，由于是内部触发并主动调外部取数所以可以很轻松做分片，当写入的数据量超过单个Worksheet上限将自动分裂一个新的Worksheet并将数据写到这个Worksheet中
+
+```java
+new Workbook()
+    .addSheet(new ListSheet<Item>() {
+        @Override
+        public List<Item> more() {
+            return service.scrollQuery();
+        }
+    })
+    .writeTo(Paths.get("F:/excel/200w.xlsx"));
+```
+
+#### PUSH模式
+从v0.5.26开始部分Worksheet实现`IPushModelSheet`接口，它允许外部调用`writeData`方法直接写数据
+
+下面示例展示分页查询并调用writeData写行数据
+```java
+Workbook workbook = new Workbook();
+// FIXME 如果要设置额外的属性则需要在写数据前设置，否则不生效
+workbook.setAutoSize(true);
+workbook.setWatermark(Watermark.of("Hello EEC"));
+// 实例化一个ListSheet
+ListSheet<Item> sheet = new ListSheet<>();
+// 添加进workbook后才能写数据
+workbook.addSheet(sheet);
+
+ItemQueryVO queryVO = new ItemQueryVO();
+queryVO.setPageSize(100);
+for (int i = 0; ;) {
+    queryVO.setPage(++i);
+    // 分页查询
+    List<Item> sub = service.pageQuery(queryVO);
+    if (sub != null && sub.isEmpty()) {
+        // 写数据
+        sheet.writeData(sub);
+    }
+    // EOF
+    else {
+        break;
+    }
+}
+// 指定Excel输出位置
+workbook.writeTo(Paths.get("F:/excel/item-export.xlsx"));
+```
+writeData写数据会直接落盘所以PUSH方式并不会直接增加内存，由于PUSH是外部直接将数据写到当前Worksheet所以不支持分片，worksheet写满之后将抛`IndexOutOfBoundsException`异常
+
 ### 关于自动分页
 
 单个worksheet页有行数上限，xls上限为65,536，xlsx上限为1,048,576，如果数据超过该如何处理呢，需要手动进行截取么，还是抛异常？
-
 EEC是为大数据量而生，所以自然考虑到了这种情况，当数据量超过单sheet上限时会自动进行分页处理，无须用户额外处理，而大多数同类工具均是直接抛异常。
 
 以下示例代码展示如何导出200w行随机测试数据
