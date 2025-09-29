@@ -322,7 +322,7 @@ new Workbook()
             picture.effect = effects[row - 2].getEffect();
             return picture;
         }
-})).writeTo(Paths.get("F:/excel"));
+    })).writeTo(Paths.get("F:/excel"));
 ```
 
 如下图展示 A列是枚举值，B列是对应的效果
