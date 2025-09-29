@@ -7,6 +7,12 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.26">0.5.26</a></td><td>2025-09-29<br/>
+- 支持PUSH模式主动<a href="1-导出Excel#分批写数据">分批写数据</a>（目前只有继承于ListSheet的类支持）<br/>
+- 修复指定表头行之前有空行时会自动跳过空行取第一个非空行做为表头的问题(#456)<br/>
+- 优化Row#lastColumnIndex计算逻辑，调整后将不再自动对齐(#454)<br/>
+- 删除CalcSheet和MergeSheet
+</td><td rowspan="2">0.5.25</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.25">0.5.25</a></td><td>2025-09-09<br/>
 - 读取文件时增加单引号转义处理(#438)<br/>
 - 除除获取系统用户名做为默认创建人的逻辑以避免信息泄漏<br/>
@@ -16,7 +22,7 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 - 修复某些情况因单元格未重置长度导致超出下标的单元格被输出的问题<br/>
 - 修复某些情况下CSV读取行结束判断问题导致两行合并为一行的问题<br/>
 - 修复某些情况下无法读取公式的问题
-</td><td>0.5.25</td></tr>
+</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.24">0.5.24</a></td><td>2025-06-04<br/>
 - 修复某种情况下读取文件抛OOM异常(#435)
 </td><td rowspan="3">0.5.22</td></tr>

@@ -99,10 +99,10 @@ new Workbook()
     .addSheet(new ListSheet<Item>() {
         @Override
         public List<Item> more() {
-            return service.scrollQuery();
+            return service.scrollQuery(); // <- 滚动查询数据
         }
     })
-    .writeTo(Paths.get("F:/excel/200w.xlsx"));
+    .writeTo(Paths.get("F:/excel/item-export.xlsx"));
 ```
 
 #### PUSH模式
@@ -120,19 +120,14 @@ ListSheet<Item> sheet = new ListSheet<>();
 workbook.addSheet(sheet);
 
 ItemQueryVO queryVO = new ItemQueryVO();
+// 每页100条
 queryVO.setPageSize(100);
 for (int i = 0; ;) {
     queryVO.setPage(++i);
     // 分页查询
     List<Item> sub = service.pageQuery(queryVO);
-    if (sub != null && sub.isEmpty()) {
-        // 写数据
-        sheet.writeData(sub);
-    }
-    // EOF
-    else {
-        break;
-    }
+    if (sub != null && !sub.isEmpty()) sheet.writeData(sub); // 直接写数据
+    else break; // EOF
 }
 // 指定Excel输出位置
 workbook.writeTo(Paths.get("F:/excel/item-export.xlsx"));
