@@ -251,7 +251,7 @@ reader.sheet(0)
 ```
 
 ### Sheet和FullSheet的区别
-`FullSheet`是`Sheet`的一个补充，`Sheet`支持读取单元格的值和样式满足基本的读数需求，`FullSheet`支持读取如合并、筛选等额外信息，如果有合并单元格并且使用`copyOnMerged`复制单元格的信息性能会有所下降，除此之外两个工作表并无太大差别
+`FullSheet`是`Sheet`的一个补充，`Sheet`支持读取单元格的值和样式满足基本的读数需求，`FullSheet`支持读取如合并、筛选等额外信息，如果有合并单元格并且使用`copyOnMerged`复制单元格的信息性能会有所下降，除此之外两者并无太大性能差别
 
 ### xlsx和xls格式
 
