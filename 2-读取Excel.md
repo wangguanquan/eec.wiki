@@ -172,7 +172,7 @@ v0.5.6 Row提供toMap方法将行数据转为字典类型，为保证列顺序�
 不指定表头行将列索引将做为Key
 
 ```java
-reader.sheet(0).asMergeSheet()
+reader.sheet(0).asFullSheet().copyOnMerged()
     .rows().map(org.ttzero.excel.reader.Row::toMap).forEach(System.out::println);
 
 // 控制台输出
@@ -210,7 +210,7 @@ reader.sheet(0).header(1, 2).rows().map(org.ttzero.excel.reader.Row::toMap).forE
 上面的输出可以看到除表头外所有合并的单元格只有第1个单元格有值其它单元格均为NULL，若要使合并单元格的其它合并项也有值可以将Sheet转为MergedSheet即可。
 
 ```java
-reader.sheet(0).asMergeSheet() // <- 转为MergedSheet
+reader.sheet(0).asFullSheet().copyOnMerged() // <- 转为FullSheet并复制合并单元格
     .header(1, 2).rows().map(org.ttzero.excel.reader.Row::toMap).forEach(System.out::println);
 
 // 控制台输出
@@ -249,6 +249,9 @@ reader.sheet(0)
     .dataRows().map(row -> row.to(U.class))
     .collect(Collectors.toList());
 ```
+
+### Sheet和FullSheet的区别
+`FullSheet`是`Sheet`的一个补充，`Sheet`支持读取单元格的值和样式满足基本的读数需求，`FullSheet`支持读取如合并、筛选等额外信息，如果有合并单元格并且使用`copyOnMerged`复制单元格的信息性能会有所下降，除此之外两个工作表并无太大差别
 
 ### xlsx和xls格式
 
