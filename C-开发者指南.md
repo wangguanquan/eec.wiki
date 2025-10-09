@@ -4,7 +4,7 @@
 EEC遵循`Apache License 2.0`开源软件许可协议，你可以免费商用、修改、复制和分发本作品或衍生作品，但需要保留原始许可证，详细内容可以搜索Apache2.0协议查看
 
 ### 命名规则
-原则上类名与xlsx的xml关联且名称相同，例如`Workbook`类对应workbook.xml，`Sheet`对应sheet.xml，`SharedString`对应sharedStrings.xml，`Styles`对应styles.xml，`Relationship`则与具体的实体搭配使用保存引用，如workbook.xml.rels则表示workbook的引用
+原则上类名与xlsx的xml关联且名称相同，例如`Workbook`类对应workbook.xml，`Sheet`对应sheet.xml，`SharedString`对应sharedStrings.xml，`Styles`对应styles.xml，`Relationship`则与具体的实体搭配使用，如workbook.xml.rels则表示workbook的引用
 
 ### 项目结构
 为了简化项目复杂度，EEC的读和写分两套独立设计，如Sheet和Row均有两套代码，一套用于Write一套用于Read，独立设计后代码逻辑更单一且可独立优化
