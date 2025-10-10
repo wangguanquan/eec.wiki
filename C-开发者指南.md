@@ -1,13 +1,13 @@
 本文是EEC项目相关的介绍，适合有扩展需求的开发者阅读。
 
 ### 许可协议
-EEC遵循`Apache License 2.0`开源软件许可协议，你可以免费商用、修改、复制和分发本作品或衍生作品，但需要保留原始许可证，详细内容可以搜索Apache2.0协议查看
+EEC遵循`Apache License 2.0`开源软件许可协议，你可以免费商用、修改、复制和分发本作品或衍生作品，但需要保留原始许可证，详细内容可以搜索Apache2.0协议查看。
 
 ### 命名规则
-原则上类名与xlsx的xml关联且名称相同，例如`Workbook`类对应workbook.xml，`Sheet`对应sheet.xml，`SharedString`对应sharedStrings.xml，`Styles`对应styles.xml，`Relationship`则与具体的实体搭配使用，如workbook.xml.rels则表示workbook的引用
+原则上类名与xlsx的xml关联且名称相同，例如`Workbook`类对应workbook.xml，`Sheet`对应sheet.xml，`SharedString`对应sharedStrings.xml，`Styles`对应styles.xml，`Relationship`则与具体的实体搭配使用，如workbook.xml.rels则表示workbook的引用。
 
 ### 项目结构
-为了简化项目复杂度，EEC的读和写分两套独立设计，如Sheet和Row均有两套代码，一套用于Write一套用于Read，独立设计后代码逻辑更单一且可独立优化
+为了简化项目复杂度，EEC的读和写分两套独立设计，一套用于Write一套用于Read，如Sheet和Row均有两套代码，独立设计后代码逻辑更单一且可独立优化。
 
 当前代码结构：
 - annotation # 注解
@@ -23,7 +23,7 @@ EEC遵循`Apache License 2.0`开源软件许可协议，你可以免费商用、
 - util       # 工具类(压缩、日期等工具类)
 - validation # 数据验证
 
-xlsx中的x代表xml它格式本质是一堆由xml组成的zip包，感兴趣可以直接解压`unzip abc.xlsx -d abc`查看具体文件结构。其中sheet.xml保存工作表内容，sharedStrings.xml保存共享字符串，，对于这两个文件EEC都是直接使用基础的io流处理，其它的小文件则使用dom4j处理。
+xlsx中的x代表xml它格式本质是一堆由xml组成的zip包，感兴趣可以直接解压`unzip abc.xlsx -d abc`查看具体文件结构。其中sheet.xml保存工作表内容，sharedStrings.xml保存共享字符串，对于这两个文件EEC都是直接使用基础的io流处理，其它的小文件则使用dom4j处理。
 
 ### 数据源和输出协议
 EEC导出过程中数据源和输出协议是两个重要概念，数据源负责采集数据，输出协议决定数据的输出格式，两者搭配使用。
