@@ -7,12 +7,17 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.27">0.5.27</a></td><td>2025-10-28<br/>
+- 支持级联下拉框(#444)<br/>
+- 修复Validation内容超过255时打开文件异常的问题<br/>
+- TemplateSheet支持复制Validation
+</td><td rowspan="3">0.5.25</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.26">0.5.26</a></td><td>2025-09-29<br/>
 - 支持PUSH模式主动<a href="1-导出Excel#分批写数据">分批写数据</a>（目前只有继承于ListSheet的类支持）<br/>
 - 修复指定表头行之前有空行时会自动跳过空行取第一个非空行做为表头的问题(#456)<br/>
 - 优化Row#lastColumnIndex计算逻辑，调整后将不再自动对齐(#454)<br/>
 - 删除CalcSheet和MergeSheet
-</td><td rowspan="2">0.5.25</td></tr>
+</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.25">0.5.25</a></td><td>2025-09-09<br/>
 - 读取文件时增加单引号转义处理(#438)<br/>
 - 除除获取系统用户名做为默认创建人的逻辑以避免信息泄漏<br/>
