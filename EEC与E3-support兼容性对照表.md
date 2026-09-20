@@ -7,9 +7,15 @@ eec支持xlsx格式读取/写入，eec-e3-support支持xls格式读取，后者�
 <tr><th>eec</th><th>更新说明</th><th>eec-e3-support</th></tr>
 </thead>
 <tbody>
+<tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.30">0.5.30</a></td><td>2026-09-16<br/>
+- 增加单个Sheet页超4G的支持(#478)<br/>
+- 修复静态共享可变对象导致的线程安全问题(#479)<br/>
+- 修复文件超过2G导出内容有概率不完整的问题<br/>
+- 修复读科学计数法的检测问题
+</td><td rowspan="6">0.5.25</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.29">0.5.29</a></td><td>2026-07-03<br/>
 - 修复静态共享可变对象导致的线程安全问题(#375,#473)
-</td><td rowspan="5">0.5.25</td></tr>
+</td></tr>
 <tr><td><a href="https://github.com/wangguanquan/eec/releases/tag/v0.5.28">0.5.28</a></td><td>2026-04-26<br/>
 - 修复FullSheet部分情况下读取公式时出现越界问题(#470)<br/>
 - 提供更丰富方法修改表头样式
